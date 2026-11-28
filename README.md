@@ -1,5 +1,5 @@
 # CELC FINANÇAS 
-![Status do Projeto](https://img.shields.io/badge/Status-Em%20Desenvolvimento-green)
+![Status do Projeto](https://img.shields.io/badge/Status-Per%C3%ADodo%20de%20Testes-yellow)
 ![Node.JS](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white)
 ![React](https://img.shields.io/badge/-React-45b8d8?style=flat-square&logo=react&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?logo=postgresql&logoColor=white)
