@@ -9,6 +9,7 @@ import { formatarMoeda } from '../utils/formatacao'
 import PopoverFiltro from '../components/PopoverFiltro'
 import NumeroAnimado from '../components/NumeroAnimado'
 import { AnimatePresence } from 'motion/react'
+import { motion } from 'motion/react'
 
 const opcoesExportacao = [
   { id: 'resumo', nome: 'Resumo financeiro geral' },
@@ -380,7 +381,7 @@ function Relatorios() {
 
       <section className="relatorios-section">
 
-        <div className="relatorios-resumo">
+        <motion.div className="relatorios-resumo" key={`${anoSelecionado}-${mesSelecionado}-${classificacaoSelecionada}-${categoriaSelecionada}-${origemSelecionada}`} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .18 }}>
           <article className="relatorios-card">
             <p>Total de receitas</p>
             <h3 className={totalReceitas > 0 ? 'valor-positivo' : totalReceitas < 0 ? 'valor-negativo' : ''}><NumeroAnimado valor={totalReceitas} formatar={formatarMoeda} /></h3>
@@ -400,7 +401,7 @@ function Relatorios() {
             </h3>
             <small>Receitas menos despesas</small>
           </article>
-        </div>
+        </motion.div>
       </section>
 
       <section className="relatorios-section">
