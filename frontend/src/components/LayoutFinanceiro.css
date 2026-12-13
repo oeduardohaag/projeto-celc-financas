@@ -263,6 +263,14 @@
   letter-spacing: -.02em;
 }
 
+.finance-header-balance strong.saldo-positivo {
+  color: #15803d;
+}
+
+.finance-header-balance strong.saldo-negativo {
+  color: var(--danger, #b91c1c);
+}
+
 /* ===== CONTEÚDO COM ROLAGEM ===== */
 
 .finance-content {
@@ -272,25 +280,6 @@
   padding: 0;
   overflow-x: hidden;
   overflow-y: auto;
-}
-
-.finance-content::-webkit-scrollbar,
-.finance-sidebar::-webkit-scrollbar {
-  width: 8px;
-}
-
-.finance-content::-webkit-scrollbar-thumb {
-  border-radius: 8px;
-  background: #c8ccd4;
-}
-
-.finance-content::-webkit-scrollbar-thumb:hover {
-  background: var(--fin-gold-dark);
-}
-
-.finance-sidebar::-webkit-scrollbar-thumb {
-  border-radius: 8px;
-  background: #2a313b;
 }
 
 /* ===== RESPONSIVO ===== */

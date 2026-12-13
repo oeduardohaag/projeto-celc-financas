@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import api from '../services/api'
+import NumeroAnimado from './NumeroAnimado'
 
 import {
   Settings,
@@ -166,16 +167,16 @@ function LayoutFinanceiro() {
             <div className="finance-header-balance">
               <span>Saldo Bancário</span>
 
-              <strong>
-                {formatarReais(saldos.saldo_banco)}
+              <strong className={Number(saldos.saldo_banco) > 0 ? 'saldo-positivo' : Number(saldos.saldo_banco) < 0 ? 'saldo-negativo' : ''}>
+                <NumeroAnimado valor={saldos.saldo_banco} formatar={formatarReais} />
               </strong>
             </div>
 
             <div className="finance-header-balance">
               <span>Saldo em Dinheiro</span>
 
-              <strong>
-                {formatarReais(saldos.saldo_dinheiro)}
+              <strong className={Number(saldos.saldo_dinheiro) > 0 ? 'saldo-positivo' : Number(saldos.saldo_dinheiro) < 0 ? 'saldo-negativo' : ''}>
+                <NumeroAnimado valor={saldos.saldo_dinheiro} formatar={formatarReais} />
               </strong>
             </div>
 
