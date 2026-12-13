@@ -262,14 +262,13 @@ p {
   .modal-drag-handle span { width: 38px; height: 4px; border-radius: 99px; background: #c5cbd3; }
 
   .accounts-table-wrapper,
-  .accounts-table-wrapper,
   .membros-table-wrapper,
   .relatorios-table-wrapper,
   .importacao-tabela-wrapper {
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
+    overscroll-behavior-x: auto;
     scrollbar-gutter: stable;
   }
 

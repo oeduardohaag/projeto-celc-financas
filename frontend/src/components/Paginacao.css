@@ -56,3 +56,19 @@
     opacity: 0.45;
     cursor: not-allowed;
 }
+
+@media (max-width: 768px) {
+    .paginacao-container {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        width: 100%;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        padding: 8px 12px;
+        background: var(--surface-2, #f8f9fb);
+    }
+
+    .paginacao-info { font-size: .75rem; }
+    .paginacao-btn { min-width: 42px; padding: 0 8px; }
+}
