@@ -3,6 +3,32 @@ import api from '../services/api'
 import './Relatorios.css'
 import { usePaginacao } from '../hooks/usePaginacao'
 import Paginacao from '../components/Paginacao'
+import ModalBase from '../components/ModalBase'
+import { useExportacaoRelatorio } from '../hooks/useExportacaoRelatorio'
+import { formatarMoeda } from '../utils/formatacao'
+import PopoverFiltro from '../components/PopoverFiltro'
+import NumeroAnimado from '../components/NumeroAnimado'
+
+const opcoesExportacao = [
+  { id: 'resumo', nome: 'Resumo financeiro geral' },
+  { id: 'saldos', nome: 'Saldos' },
+  { id: 'pendencias', nome: 'Pendências e atrasos' },
+  { id: 'categoria', nome: 'Agrupamento por categoria' },
+  { id: 'metodo', nome: 'Agrupamento por forma de pagamento' },
+  { id: 'origem', nome: 'Agrupamento por origem' },
+  { id: 'status', nome: 'Agrupamento por status' },
+  { id: 'detalhada', nome: 'Tabela detalhada de lançamentos' },
+  { id: 'abertas', nome: 'Lista de contas pendentes e atrasadas' },
+  { id: 'maiores', nome: 'Maiores movimentações' },
+]
+
+const filtrosExportacao = {
+  classificacao: ['Receita', 'Despesa'],
+  categorias: ['Dízimo', 'Oferta', 'Transferencia', 'Desp. Administrativa', 'Energia', 'Limpeza', 'Água', 'Subsídio Pastoral'],
+  status: ['Pago', 'Pendente', 'Atrasado'],
+  metodo: ['Dinheiro', 'PIX', 'Débito', 'Crédito', 'Boleto'],
+  origem: ['Criciúma', 'Araranguá'],
+}
 
 const meses = [
   { valor: '01', nome: 'Jan' },
@@ -23,6 +49,13 @@ function Relatorios() {
   const [contas, setContas] = useState([])
   const [membros, setMembros] = useState([])
   const [carregando, setCarregando] = useState(false)
+  const exportacao = useExportacaoRelatorio(contas)
+  const {
+    modalExportacao, setModalExportacao, tituloExportacao, setTituloExportacao,
+    dataInicioExportacao, setDataInicioExportacao, dataFimExportacao, setDataFimExportacao,
+    selecaoFiltrosExportacao, setSelecaoFiltrosExportacao, ocultarMembros, setOcultarMembros,
+    informacoesExportacao, setInformacoesExportacao, erroExportacao, gerandoPDF, abrirExportacao, exportarPDF,
+  } = exportacao
 
   // Filtros gerais
   const [anoSelecionado, setAnoSelecionado] = useState('todos')
@@ -63,13 +96,6 @@ function Relatorios() {
   useEffect(() => {
     carregarDadosRelatorio()
   }, [])
-
-  function formatarReais(valor) {
-    return Number(valor).toLocaleString('pt-BR', {
-      style: 'currency',
-      currency: 'BRL'
-    })
-  }
 
   function limparFiltros() {
     setAnoSelecionado('todos')
@@ -215,88 +241,48 @@ function Relatorios() {
   return (
     <main className="relatorios-page">
       <header className="relatorios-header">
-        <span className="page-label">GESTÃO FINANCEIRA</span>
-        <h1>Relatórios</h1>
-        <p>Consulte os totais e as contribuições dos membros da CELC.</p>
+        <div className="relatorios-header-conteudo">
+          <div>
+            <span className="page-label">GESTÃO FINANCEIRA</span>
+            <h1>Relatórios</h1>
+            <p>Consulte os totais e as contribuições dos membros da CELC.</p>
+          </div>
+          <button type="button" className="relatorios-exportar-button" onClick={abrirExportacao}>
+            Exportar PDF
+          </button>
+        </div>
       </header>
 
       <section className="relatorios-section">
         <h2>Resumo financeiro</h2>
 
         <div className="relatorios-filtros">
-          <div className="relatorios-campo">
-            <label htmlFor="filtro-ano">Ano</label>
-            <select
-              id="filtro-ano"
-              value={anoSelecionado}
-              onChange={(evento) => setAnoSelecionado(evento.target.value)}
-            >
-              <option value="todos">Todos os anos</option>
-              {anosDisponiveis.map((ano) => (
-                <option key={ano} value={ano}>
-                  {ano}
-                </option>
-              ))}
-            </select>
-          </div>
+          <PopoverFiltro className="relatorios-campo" id="filtro-ano" label="Ano" value={anoSelecionado} onChange={(evento) => setAnoSelecionado(evento.target.value)} options={[
+            { value: 'todos', label: 'Todos os anos' },
+            ...anosDisponiveis.map((ano) => ({ value: ano, label: ano })),
+          ]} />
 
-          <div className="relatorios-campo">
-            <label htmlFor="filtro-mes">Mês</label>
-            <select
-              id="filtro-mes"
-              value={mesSelecionado}
-              onChange={(evento) => setMesSelecionado(evento.target.value)}
-            >
-              <option value="todos">Todos os meses</option>
-              {meses.map((mes) => (
-                <option key={mes.valor} value={mes.valor}>
-                  {mes.nome}
-                </option>
-              ))}
-            </select>
-          </div>
+          <PopoverFiltro className="relatorios-campo" id="filtro-mes" label="Mês" value={mesSelecionado} onChange={(evento) => setMesSelecionado(evento.target.value)} options={[
+            { value: 'todos', label: 'Todos os meses' },
+            ...meses.map((mes) => ({ value: mes.valor, label: mes.nome })),
+          ]} />
 
-          <div className="relatorios-campo">
-            <label htmlFor="filtro-classificacao">Classificação</label>
-            <select
-              id="filtro-classificacao"
-              value={classificacaoSelecionada}
-              onChange={(evento) => setClassificacaoSelecionada(evento.target.value)}
-            >
-              <option value="todas">Todas</option>
-              <option value="Receita">Receita</option>
-              <option value="Despesa">Despesa</option>
-            </select>
-          </div>
+          <PopoverFiltro className="relatorios-campo" id="filtro-classificacao" label="Classificação" value={classificacaoSelecionada} onChange={(evento) => setClassificacaoSelecionada(evento.target.value)} options={[
+            { value: 'todas', label: 'Todas' },
+            { value: 'Receita', label: 'Receita' },
+            { value: 'Despesa', label: 'Despesa' },
+          ]} />
 
-          <div className="relatorios-campo">
-            <label htmlFor="filtro-categoria">Categoria</label>
-            <select
-              id="filtro-categoria"
-              value={categoriaSelecionada}
-              onChange={(evento) => setCategoriaSelecionada(evento.target.value)}
-            >
-              <option value="todas">Todas as categorias</option>
-              {categoriasDisponiveis.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
+          <PopoverFiltro className="relatorios-campo" id="filtro-categoria" label="Categoria" value={categoriaSelecionada} onChange={(evento) => setCategoriaSelecionada(evento.target.value)} options={[
+            { value: 'todas', label: 'Todas as categorias' },
+            ...categoriasDisponiveis.map((categoria) => ({ value: categoria, label: categoria })),
+          ]} />
 
-          <div className="relatorios-campo">
-            <label htmlFor="filtro-origem">Origem</label>
-            <select
-              id="filtro-origem"
-              value={origemSelecionada}
-              onChange={(evento) => setOrigemSelecionada(evento.target.value)}
-            >
-              <option value="todas">Todas as origens</option>
-              <option value="Criciúma">Criciúma</option>
-              <option value="Araranguá">Araranguá</option>
-            </select>
-          </div>
+          <PopoverFiltro className="relatorios-campo" id="filtro-origem" label="Origem" value={origemSelecionada} onChange={(evento) => setOrigemSelecionada(evento.target.value)} options={[
+            { value: 'todas', label: 'Todas as origens' },
+            { value: 'Criciúma', label: 'Criciúma' },
+            { value: 'Araranguá', label: 'Araranguá' },
+          ]} />
 
           <button
             type="button"
@@ -309,25 +295,103 @@ function Relatorios() {
         </div>
       </section>
 
+      {modalExportacao && (
+        <ModalBase className="exportacao-overlay" onClose={() => setModalExportacao(false)}>
+          <section className="exportacao-modal" role="dialog" aria-modal="true" aria-labelledby="exportacao-titulo">
+            <header className="exportacao-modal-header">
+              <div>
+                <span className="page-label">DOCUMENTO FINANCEIRO</span>
+                <h2 id="exportacao-titulo">Exportar relatório em PDF</h2>
+                <p>Defina o período, os filtros e as informações do documento.</p>
+              </div>
+              <button type="button" className="exportacao-fechar" aria-label="Fechar" onClick={() => setModalExportacao(false)} disabled={gerandoPDF}>×</button>
+            </header>
+
+            <form className="exportacao-form" onSubmit={exportarPDF}>
+              <div className="exportacao-campo">
+                <label htmlFor="pdf-titulo">Título do relatório <span>*</span></label>
+                <input id="pdf-titulo" type="text" maxLength="100" required value={tituloExportacao}
+                  onChange={(evento) => setTituloExportacao(evento.target.value)} placeholder="Ex.: Prestação de Contas — Membros" />
+              </div>
+
+              <fieldset className="exportacao-fieldset">
+                <legend>Período de referência</legend>
+                <div className="exportacao-grade exportacao-grade-datas">
+                  <div className="exportacao-campo"><label htmlFor="pdf-data-inicio">Data de início</label><input id="pdf-data-inicio" type="date" value={dataInicioExportacao} onChange={(evento) => setDataInicioExportacao(evento.target.value)} /></div>
+                  <div className="exportacao-campo"><label htmlFor="pdf-data-fim">Data de fim</label><input id="pdf-data-fim" type="date" min={dataInicioExportacao || undefined} value={dataFimExportacao} onChange={(evento) => setDataFimExportacao(evento.target.value)} /></div>
+                </div>
+                <small>Deixe uma ou ambas as datas em branco para ampliar todos os registros do sistema.</small>
+              </fieldset>
+
+              <fieldset className="exportacao-fieldset">
+                <legend>Filtros de dados <span className="exportacao-opcional">(opcionais)</span></legend>
+                <div className="exportacao-grade">
+                  {Object.entries(filtrosExportacao).map(([chave, opcoes]) => {
+                    const rotulos = { classificacao: 'Tipo / classificação', categorias: 'Categorias', status: 'Status', metodo: 'Forma de pagamento', origem: 'Origem' }
+                    return <div className="exportacao-campo" key={chave}>
+                      <span className="exportacao-filtro-titulo">{rotulos[chave]}</span>
+                      <div className="exportacao-opcoes-filtro">
+                        {opcoes.map((opcao) => <label className={`exportacao-opcao${selecaoFiltrosExportacao[chave].includes(opcao) ? ' selecionada' : ''}`} key={opcao}>
+                          <input type="checkbox" checked={selecaoFiltrosExportacao[chave].includes(opcao)}
+                            onChange={() => setSelecaoFiltrosExportacao((atual) => ({
+                              ...atual,
+                              [chave]: atual[chave].includes(opcao)
+                                ? atual[chave].filter((valorSelecionado) => valorSelecionado !== opcao)
+                                : [...atual[chave], opcao],
+                            }))} />
+                          <span>{opcao}</span>
+                        </label>)}
+                      </div>
+                    </div>
+                  })}
+                </div>
+                <label className="exportacao-check exportacao-privacidade"><input type="checkbox" checked={ocultarMembros} onChange={(evento) => setOcultarMembros(evento.target.checked)} /> Ocultar nomes de membros nas movimentações</label>
+              </fieldset>
+
+              <fieldset className="exportacao-fieldset">
+                <legend>Informações financeiras <span>*</span></legend>
+                <div className="exportacao-informacoes">
+                  {opcoesExportacao.map((opcao) => <label className={`exportacao-opcao${informacoesExportacao.includes(opcao.id) ? ' selecionada' : ''}`} key={opcao.id}>
+                    <input type="checkbox" checked={informacoesExportacao.includes(opcao.id)}
+                      onChange={() => setInformacoesExportacao((atual) => atual.includes(opcao.id) ? atual.filter((id) => id !== opcao.id) : [...atual, opcao.id])} />
+                    <span>{opcao.nome}</span>
+                  </label>)}
+                </div>
+              </fieldset>
+
+              {informacoesExportacao.includes('saldos') && <p className="exportacao-nota">Saldos refletem a posição atual configurada no sistema, pois não há histórico de saldo por período.</p>}
+              {erroExportacao && <p className="exportacao-erro" role="alert">{erroExportacao}</p>}
+              <footer className="exportacao-acoes">
+                <button type="button" className="exportacao-cancelar" onClick={() => setModalExportacao(false)} disabled={gerandoPDF}>Cancelar</button>
+                <button type="submit" className="relatorios-exportar-button" disabled={gerandoPDF} aria-busy={gerandoPDF}>
+                  {gerandoPDF && <span className="loading-spinner" aria-hidden="true" />}
+                  {gerandoPDF ? 'Gerando PDF...' : 'Gerar PDF'}
+                </button>
+              </footer>
+            </form>
+          </section>
+        </ModalBase>
+      )}
+
       <section className="relatorios-section">
 
         <div className="relatorios-resumo">
           <article className="relatorios-card">
             <p>Total de receitas</p>
-            <h3 className="valor-positivo">{formatarReais(totalReceitas)}</h3>
+            <h3 className={totalReceitas > 0 ? 'valor-positivo' : totalReceitas < 0 ? 'valor-negativo' : ''}><NumeroAnimado valor={totalReceitas} formatar={formatarMoeda} /></h3>
             <small>Entradas filtradas</small>
           </article>
 
           <article className="relatorios-card">
             <p>Total de despesas</p>
-            <h3 className="valor-despesa">{formatarReais(totalDespesas)}</h3>
+            <h3 className={totalDespesas > 0 ? 'valor-positivo' : totalDespesas < 0 ? 'valor-negativo' : ''}><NumeroAnimado valor={totalDespesas} formatar={formatarMoeda} /></h3>
             <small>Saídas filtradas</small>
           </article>
 
           <article className="relatorios-card">
             <p>Saldo líquido</p>
             <h3 className={saldoLiquido >= 0 ? 'valor-positivo' : 'valor-negativo'}>
-              {formatarReais(saldoLiquido)}
+              <NumeroAnimado valor={saldoLiquido} formatar={formatarMoeda} />
             </h3>
             <small>Receitas menos despesas</small>
           </article>
@@ -338,20 +402,7 @@ function Relatorios() {
         <div className="relatorios-section-header">
           <h2>Dízimos por membro ({anoMatriz})</h2>
 
-          <div className="relatorios-campo relatorios-campo-ano">
-            <label htmlFor="filtro-ano-matriz">Ano</label>
-            <select
-              id="filtro-ano-matriz"
-              value={anoMatriz}
-              onChange={(evento) => setAnoMatriz(evento.target.value)}
-            >
-              {anosDisponiveis.map((ano) => (
-                <option key={ano} value={ano}>
-                  {ano}
-                </option>
-              ))}
-            </select>
-          </div>
+          <PopoverFiltro className="relatorios-campo relatorios-campo-ano" id="filtro-ano-matriz" label="Ano" value={anoMatriz} onChange={(evento) => setAnoMatriz(evento.target.value)} options={anosDisponiveis.map((ano) => ({ value: ano, label: ano }))} />
         </div>
 
         <div className="relatorios-table-wrapper">
@@ -370,7 +421,7 @@ function Relatorios() {
               {carregando ? (
                 <tr>
                   <td colSpan="14" className="relatorios-vazio">
-                    Carregando contribuições dos membros...
+                    <span className="loading-inline"><span className="loading-spinner" aria-hidden="true" />Carregando contribuições dos membros...</span>
                   </td>
                 </tr>
               ) : membrosPaginados.length === 0 ? (
@@ -390,12 +441,12 @@ function Relatorios() {
                           key={mes.valor}
                           className={valorMes > 0 ? 'valor-contribuido' : 'valor-zerado'}
                         >
-                          {valorMes > 0 ? formatarReais(valorMes) : '-'}
+                          {valorMes > 0 ? formatarMoeda(valorMes) : '-'}
                         </td>
                       )
                     })}
                     <td className="col-total-anual">
-                      {formatarReais(membro.totalAno)}
+                      {formatarMoeda(membro.totalAno)}
                     </td>
                   </tr>
                 ))
@@ -409,12 +460,12 @@ function Relatorios() {
                   {meses.map((mes) => (
                     <td key={mes.valor}>
                       {totaisPorMes[mes.valor] > 0
-                        ? formatarReais(totaisPorMes[mes.valor])
+                        ? formatarMoeda(totaisPorMes[mes.valor])
                         : '-'}
                     </td>
                   ))}
                   <td className="col-total-anual">
-                    {formatarReais(totalGeralMembros)}
+                    {formatarMoeda(totalGeralMembros)}
                   </td>
                 </tr>
               </tfoot>
