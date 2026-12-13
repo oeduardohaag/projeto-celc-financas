@@ -17,6 +17,7 @@ import {
 import { Eye, EyeOff } from 'lucide-react'
 import './Graficos.css'
 import PopoverFiltro from '../components/PopoverFiltro'
+import { motion } from 'motion/react'
 
 const cores = [
   '#D4AF37',
@@ -56,22 +57,25 @@ function Graficos() {
         </div>
       </header>
 
-      <section className="charts-grid">
-        <article className="chart-card">
+      <motion.section className="charts-grid" initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: .07 } } }}>
+        <motion.article className="chart-card" variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0, transition: { duration: .18 } } }}>
           <div className="chart-heading chart-heading-flex">
             <div>
               <h2>Receitas e Despesas ({anoSelecionado})</h2>
               <p>Comparativo mensal com linha de meta de arrecadação.</p>
             </div>
 
-            <button
+            <motion.button
               type="button"
               className={`toggle-meta-button ${mostrarMeta ? 'ativo' : ''}`}
               onClick={() => setMostrarMeta((anterior) => !anterior)}
+              whileTap={{ scale: .96 }}
+              whileHover={{ y: -1 }}
+              transition={{ duration: .14 }}
             >
               {mostrarMeta ? <EyeOff size={16} /> : <Eye size={16} />}
               {mostrarMeta ? 'Ocultar meta' : 'Mostrar meta'}
-            </button>
+            </motion.button>
           </div>
 
           <div className="chart-container">
@@ -131,14 +135,14 @@ function Graficos() {
               </ResponsiveContainer>
             )}
           </div>
-        </article>
+        </motion.article>
 
-        <section className="charts-distribuicao" aria-label="Distribuição por classificação">
+        <motion.section className="charts-distribuicao" aria-label="Distribuição por classificação" variants={{ hidden: {}, visible: { transition: { staggerChildren: .06 } } }}>
           {[
             { classificacao: 'Receitas', descricao: 'Proporção das entradas agrupadas por categoria.', dados: dadosDistribuicao, vazio: 'Nenhuma receita registrada.', cor: '#16a34a' },
             { classificacao: 'Despesas', descricao: 'Proporção das saídas agrupadas por categoria.', dados: dadosDistribuicaoDespesas, vazio: 'Nenhuma despesa registrada.', cor: '#9b1a1a' },
           ].map(({ classificacao, descricao, dados, vazio, cor }) => (
-            <article className={`chart-card chart-card-pizza chart-card-${classificacao.toLowerCase()}`} key={classificacao}>
+            <motion.article className={`chart-card chart-card-pizza chart-card-${classificacao.toLowerCase()}`} key={classificacao} variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0, transition: { duration: .18 } } }}>
               <div className="chart-heading">
                 <span className="chart-classificacao" style={{ '--classificacao-color': cor }}>{classificacao}</span>
                 <h2>Distribuição de {classificacao} ({anoSelecionado})</h2>
@@ -174,10 +178,10 @@ function Graficos() {
                   </ResponsiveContainer>
                 )}
               </div>
-            </article>
+            </motion.article>
           ))}
-        </section>
-      </section>
+        </motion.section>
+      </motion.section>
     </main>
   )
 }
