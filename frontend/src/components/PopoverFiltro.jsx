@@ -65,7 +65,7 @@ export default function PopoverFiltro({ label, resumo, children, className = '',
       </button>
       <AnimatePresence>
       {aberto && (
-        <>
+        <div className="popover-filtro-animado" key="popover-open">
         <motion.button type="button" className="popover-filtro-backdrop" aria-label="Fechar opções" onClick={() => setAberto(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .18 }} />
         <motion.div
           id={`${id}-panel`}
@@ -90,7 +90,7 @@ export default function PopoverFiltro({ label, resumo, children, className = '',
             </label>
           )) : children}
         </motion.div>
-        </>
+        </div>
       )}
       </AnimatePresence>
     </div>
