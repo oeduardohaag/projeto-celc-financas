@@ -127,23 +127,29 @@
 }
 
 .confirm-feedback-close {
+    display: inline-flex;
     min-width: 140px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+    border: 1px solid #15803d;
+    border-radius: 10px;
+    background: #15803d;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
     margin-top: 6px;
 }
 
-.confirm-actions .confirm-feedback-close {
-    border-color: #15803d;
-    background: #15803d;
-    color: #fff;
-}
-
-.confirm-feedback .confirm-feedback-close:hover:not(:disabled) {
+.confirm-feedback-close:hover:not(:disabled) {
     border-color: #166534;
     background: #166534;
     box-shadow: none;
 }
 
-.confirm-feedback .confirm-feedback-close:focus-visible {
+.confirm-feedback-close:focus-visible {
     outline-color: rgba(21, 128, 61, .38);
 }
 
