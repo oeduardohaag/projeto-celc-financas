@@ -139,11 +139,13 @@ function Relatorios() {
     return matchAno && matchMes && matchClassificacao && matchCategoria && matchOrigem
   })
 
-  const totalReceitas = contasFiltradas
+  const contasPagasFiltradas = contasFiltradas.filter((item) => item.status_conta === 'Pago')
+
+  const totalReceitas = contasPagasFiltradas
     .filter((item) => item.classificacao === 'Receita')
     .reduce((total, item) => total + (Number(item.valor) || 0), 0)
 
-  const totalDespesas = contasFiltradas
+  const totalDespesas = contasPagasFiltradas
     .filter((item) => item.classificacao === 'Despesa')
     .reduce((total, item) => total + (Number(item.valor) || 0), 0)
 
@@ -379,13 +381,13 @@ function Relatorios() {
           <article className="relatorios-card">
             <p>Total de receitas</p>
             <h3 className={totalReceitas > 0 ? 'valor-positivo' : totalReceitas < 0 ? 'valor-negativo' : ''}><NumeroAnimado valor={totalReceitas} formatar={formatarMoeda} /></h3>
-            <small>Entradas filtradas</small>
+            <small>Entradas pagas filtradas</small>
           </article>
 
           <article className="relatorios-card">
             <p>Total de despesas</p>
             <h3 className={totalDespesas > 0 ? 'valor-positivo' : totalDespesas < 0 ? 'valor-negativo' : ''}><NumeroAnimado valor={totalDespesas} formatar={formatarMoeda} /></h3>
-            <small>Saídas filtradas</small>
+            <small>Saídas pagas filtradas</small>
           </article>
 
           <article className="relatorios-card">
