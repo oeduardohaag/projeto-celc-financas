@@ -225,6 +225,8 @@
 .importacao-tabela th, .importacao-tabela td { padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .importacao-tabela th { position: sticky; top: 0; z-index: 1; background: #f7f8fa; color: var(--ink); font-size: .7rem; }
 .importacao-tabela tr:last-child td { border-bottom: 0; }
+.importacao-tabela td.importacao-conta-revisada { animation: contaImportadaAtualizada 1.8s ease-out both; border-radius: 5px; }
+@keyframes contaImportadaAtualizada { 0%, 35% { background: #e7f7ec; color: #166534; } 100% { background: transparent; color: inherit; } }
 .importacao-editar-button { min-height: 32px; padding: 0 10px; font-size: .73rem; }
 .importacao-lista-erros h3 { color: #991b1b; }
 .importacao-erros-lista { display: grid; gap: 9px; }

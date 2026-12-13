@@ -44,6 +44,7 @@ function Contas() {
   const [erroImportacao, setErroImportacao] = useState('')
   const [resultadoImportacao, setResultadoImportacao] = useState(null)
   const [retornarImportacaoAposEdicao, setRetornarImportacaoAposEdicao] = useState(false)
+  const [contaRevisadaId, setContaRevisadaId] = useState(null)
   const inputImportacaoRef = useRef(null)
 
   // Campos do formulário
@@ -223,6 +224,7 @@ function Contas() {
         if (retornarImportacaoAposEdicao && resultadoImportacao) {
           const contaAtualizada = resposta.data?.dados || resposta.data
           const membroAtualizado = membros.find((membro) => String(membro.id || membro.membro_id) === String(contaAtualizada.membro_id))
+          setContaRevisadaId(String(contaId))
           setResultadoImportacao((atual) => ({
             ...atual,
             importadas: atual.importadas.map((item) => String(item.conta.id || item.conta.conta_id) === String(contaId)
@@ -591,7 +593,7 @@ function Contas() {
                           <thead><tr><th>Linha</th><th>Conta</th><th>Tipo</th><th>Categoria</th><th>Valor</th><th>Vencimento</th><th>Membro</th><th>Ação</th></tr></thead>
                           <tbody>{resultadoImportacao.importadas.map(({ linha, conta }) => (
                             <tr key={`${linha}-${conta.id || conta.conta_id}`}>
-                              <td>{linha}</td><td>{conta.nome_conta}</td><td>{conta.classificacao}</td><td>{conta.categoria}</td>
+                              <td>{linha}</td><td className={String(contaRevisadaId) === String(conta.id || conta.conta_id) ? 'importacao-conta-revisada' : ''}>{conta.nome_conta}</td><td>{conta.classificacao}</td><td>{conta.categoria}</td>
                               <td>{formatarMoeda(conta.valor)}</td><td>{formatarData(conta.data_vencimento)}</td><td>{conta.nome_membro || '-'}</td>
                               <td><button type="button" className="importacao-editar-button" onClick={() => editarContaImportada(conta)}><Edit3 size={15} /> Editar</button></td>
                             </tr>
