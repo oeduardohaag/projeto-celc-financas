@@ -15,7 +15,6 @@ import {
 
 import './LayoutFinanceiro.css'
 
-const MotionNavLink = motion.create(NavLink)
 
 // Formata os valores para Real
 function formatarReais(valor) {
@@ -165,18 +164,15 @@ function LayoutFinanceiro() {
 
       <nav className="finance-bottom-nav" aria-label="Navegação principal">
         {linksPrincipais.map(({ to, texto, Icone }) => (
-          <MotionNavLink key={to} to={to} className={({ isActive }) => isActive ? 'finance-bottom-link active' : 'finance-bottom-link'}>
+          <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'finance-bottom-link active' : 'finance-bottom-link'}>
             {({ isActive }) => <>
-              <span className="finance-bottom-icon-wrap">
+              <motion.span className="finance-bottom-icon-wrap" whileTap={{ scale: .94 }} transition={{ duration: .16 }}>
                 {isActive && <motion.span className="finance-bottom-indicator" layoutId="finance-bottom-active-indicator" aria-hidden="true" transition={{ type: 'spring', stiffness: 420, damping: 36, mass: .7 }} />}
                 <Icone size={21} strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
-              </span>
+              </motion.span>
               <span className="finance-bottom-label">{texto}</span>
             </>}
-            whileTap={{ scale: .94 }}
-            transition={{ duration: .16 }}
-            as={motion.div}
-          </MotionNavLink>
+          </NavLink>
         ))}
       </nav>
 
