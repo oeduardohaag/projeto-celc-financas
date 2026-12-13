@@ -60,6 +60,13 @@ function LayoutFinanceiro() {
     }
   }
 
+  const linksPrincipais = [
+    { to: '/contas', texto: 'Contas', Icone: Wallet },
+    { to: '/membros', texto: 'Membros', Icone: Users },
+    { to: '/relatorios', texto: 'Relatórios', Icone: FileText },
+    { to: '/graficos', texto: 'Gráficos', Icone: ChartNoAxesCombined },
+  ]
+
   // Busca os saldos ao carregar o layout
   useEffect(() => {
     carregarSaldos()
@@ -153,6 +160,20 @@ function LayoutFinanceiro() {
 
       </aside>
 
+      <nav className="finance-bottom-nav" aria-label="Navegação principal">
+        {linksPrincipais.map(({ to, texto, Icone }) => (
+          <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'finance-bottom-link active' : 'finance-bottom-link'}>
+            {({ isActive }) => <>
+              <span className="finance-bottom-icon-wrap">
+                {isActive && <span className="finance-bottom-indicator" aria-hidden="true" />}
+                <Icone size={21} strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
+              </span>
+              <span className="finance-bottom-label">{texto}</span>
+            </>}
+          </NavLink>
+        ))}
+      </nav>
+
       <main className="finance-main">
 
         <header className="finance-header">
@@ -181,6 +202,15 @@ function LayoutFinanceiro() {
             </div>
 
           </div>
+
+          <nav className="finance-mobile-actions" aria-label="Ações da conta">
+            <NavLink to="/configuracoes" aria-label="Configurações" title="Configurações">
+              <Settings size={19} />
+            </NavLink>
+            <button type="button" onClick={sairDaConta} aria-label="Sair da conta" title="Sair">
+              <LogOut size={19} />
+            </button>
+          </nav>
 
         </header>
 

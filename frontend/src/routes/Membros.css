@@ -697,3 +697,10 @@
     width: 100%;
   }
 }
+
+@media (max-width: 768px) {
+  .membros-page { padding: 18px 14px; }
+  .membros-header { align-items: stretch; flex-direction: column; gap: 14px; }
+  .membros-table-wrapper { max-width: 100%; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .membros-table { min-width: 760px; font-variant-numeric: tabular-nums; }
+}

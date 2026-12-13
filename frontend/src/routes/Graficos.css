@@ -337,3 +337,27 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 768px) {
+  .graficos-page { padding: 18px 14px; }
+  .graficos-header { align-items: stretch; gap: 14px; margin-bottom: 18px; }
+  .graficos-header > div:first-child { min-width: 0; }
+  .graficos-filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .graficos-campo { min-width: 0; }
+  .charts-grid { gap: 16px; margin-top: 14px; }
+  .charts-distribuicao { grid-template-columns: 1fr; gap: 16px; }
+  .chart-card { min-height: 0; padding: 20px 14px 16px; }
+  .chart-card .chart-container { height: 300px; }
+  .chart-card-pizza .chart-container { height: 280px; }
+  .chart-card-pizza .recharts-pie-label-text { font-size: 10px; }
+  .chart-card-pizza .recharts-legend-item-text, .chart-card .recharts-legend-item-text { font-size: 10px; }
+  .chart-heading { margin-bottom: 12px; }
+  .chart-heading h2 { font-size: 1rem; }
+  .chart-heading p { font-size: .78rem; }
+}
+
+@media (max-width: 400px) {
+  .graficos-filtros { grid-template-columns: 1fr; }
+  .chart-card .chart-container { height: 270px; }
+  .chart-card-pizza .chart-container { height: 250px; }
+}

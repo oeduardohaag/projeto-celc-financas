@@ -87,6 +87,10 @@
   left: auto;
 }
 
+.popover-filtro-backdrop {
+  display: none;
+}
+
 .popover-filtro-opcao {
   display: flex;
   min-height: 40px;
@@ -118,7 +122,7 @@
   border-radius: 50%;
 }
 
-.popover-filtro-opcao > span {
+.popover-filtro-opcao>span {
   display: block;
   flex: 1;
   line-height: 17px;
@@ -158,5 +162,64 @@
 @media (max-width: 600px) {
   .popover-filtro-panel {
     width: max(100%, 230px);
+  }
+}
+
+@media (max-width: 768px) {
+  .popover-filtro-backdrop {
+    position: fixed;
+    z-index: 1798;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: rgba(11, 14, 18, .38);
+    backdrop-filter: blur(2px);
+  }
+
+  .popover-filtro-panel {
+    position: fixed;
+    z-index: 1799;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    max-height: min(64dvh, 520px);
+    padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+    border: 1px solid #e0e4ea;
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -12px 34px rgba(15, 23, 42, .2);
+    animation: popoverSheetEntrada .2s ease-out both;
+  }
+
+  .popover-filtro-panel.alinhado-direita {
+    right: 0;
+    left: 0;
+  }
+
+  .popover-filtro-opcao {
+    min-height: 48px;
+    padding: 10px 12px;
+    font-size: .9rem;
+  }
+}
+
+@keyframes popoverSheetEntrada {
+  from {
+    opacity: .7;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover-filtro-panel {
+    animation: none;
   }
 }

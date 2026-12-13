@@ -63,6 +63,8 @@ export default function PopoverFiltro({ label, resumo, children, className = '',
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       {aberto && (
+        <>
+        <button type="button" className="popover-filtro-backdrop" aria-label="Fechar opções" onClick={() => setAberto(false)} />
         <div
           id={`${id}-panel`}
           className={`popover-filtro-panel${alinharDireita ? ' alinhado-direita' : ''}`}
@@ -82,6 +84,7 @@ export default function PopoverFiltro({ label, resumo, children, className = '',
             </label>
           )) : children}
         </div>
+        </>
       )}
     </div>
   )

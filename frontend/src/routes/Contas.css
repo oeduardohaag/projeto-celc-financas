@@ -871,3 +871,13 @@
     width: 100%;
   }
 }
+
+@media (max-width: 768px) {
+  .contas-page { padding: 18px 14px; }
+  .contas-header { align-items: stretch; flex-direction: column; gap: 14px; }
+  .contas-header-acoes { justify-content: stretch; }
+  .contas-header-acoes button { flex: 1; min-height: 46px; }
+  .contas-lista-section { min-width: 0; padding: 16px 12px; }
+  .accounts-table { min-width: 920px; }
+  .importacao-tabela { min-width: 760px; }
+}

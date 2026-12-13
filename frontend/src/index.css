@@ -107,7 +107,7 @@ option:checked {
 
 /* Scrollbars discretas, com contraste para superfícies claras e escuras. */
 * {
-  scrollbar-width:auto;
+  scrollbar-width: auto;
   scrollbar-color: #b6a15b #eef0f3;
 }
 
@@ -213,12 +213,62 @@ p {
 }
 
 @keyframes spinnerRotacao {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+
+  .modal-overlay,
+  .exportacao-overlay {
+    align-items: flex-end !important;
+    justify-content: center;
+    height: 100dvh !important;
+    min-height: 100dvh;
+    padding: 0 !important;
+    overflow: hidden;
+  }
+
+  .conta-modal,
+  .membro-modal,
+  .importacao-contas-modal,
+  .exportacao-modal {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: min(92dvh, calc(100dvh - env(safe-area-inset-top))) !important;
+    margin: 0;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 20px 20px 0 0 !important;
+    overscroll-behavior: contain;
+  }
+
+  .accounts-table-wrapper,
+  .accounts-table-wrapper,
+  .membros-table-wrapper,
+  .relatorios-table-wrapper,
+  .importacao-tabela-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .accounts-table,
+  .membros-table,
+  .relatorios-table,
+  .importacao-tabela {
+    font-variant-numeric: tabular-nums;
   }
 }
