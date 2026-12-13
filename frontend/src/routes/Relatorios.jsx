@@ -10,6 +10,7 @@ import PopoverFiltro from '../components/PopoverFiltro'
 import NumeroAnimado from '../components/NumeroAnimado'
 import { AnimatePresence } from 'motion/react'
 import { motion } from 'motion/react'
+import { Check } from 'lucide-react'
 
 const opcoesExportacao = [
   { id: 'resumo', nome: 'Resumo financeiro geral' },
@@ -56,7 +57,7 @@ function Relatorios() {
     modalExportacao, setModalExportacao, tituloExportacao, setTituloExportacao,
     dataInicioExportacao, setDataInicioExportacao, dataFimExportacao, setDataFimExportacao,
     selecaoFiltrosExportacao, setSelecaoFiltrosExportacao, ocultarMembros, setOcultarMembros,
-    informacoesExportacao, setInformacoesExportacao, erroExportacao, gerandoPDF, abrirExportacao, exportarPDF,
+    informacoesExportacao, setInformacoesExportacao, erroExportacao, gerandoPDF, progressoPDF, exportacaoConcluida, abrirExportacao, exportarPDF,
   } = exportacao
 
   // Filtros gerais
@@ -312,7 +313,7 @@ function Relatorios() {
               <button type="button" className="exportacao-fechar" aria-label="Fechar" onClick={() => setModalExportacao(false)} disabled={gerandoPDF}>×</button>
             </header>
 
-            <form className="exportacao-form" onSubmit={exportarPDF}>
+            <form className={`exportacao-form${exportacaoConcluida ? ' exportacao-form-concluida' : ''}`} onSubmit={exportarPDF}>
               <div className="exportacao-campo">
                 <label htmlFor="pdf-titulo">Título do relatório <span>*</span></label>
                 <input id="pdf-titulo" type="text" maxLength="100" required value={tituloExportacao}
@@ -368,12 +369,20 @@ function Relatorios() {
               {erroExportacao && <p className="exportacao-erro" role="alert">{erroExportacao}</p>}
               <footer className="exportacao-acoes">
                 <button type="button" className="exportacao-cancelar" onClick={() => setModalExportacao(false)} disabled={gerandoPDF}>Cancelar</button>
-                <button type="submit" className="relatorios-exportar-button" disabled={gerandoPDF} aria-busy={gerandoPDF}>
-                  {gerandoPDF && <span className="loading-spinner" aria-hidden="true" />}
-                  {gerandoPDF ? 'Gerando PDF...' : 'Gerar PDF'}
+                <button type="submit" className="relatorios-exportar-button pdf-gerar-button" disabled={gerandoPDF || exportacaoConcluida} aria-busy={gerandoPDF} style={{ '--pdf-progresso': `${progressoPDF}%` }}>
+                  <span className="pdf-gerar-progresso" aria-hidden="true" />
+                  <span className="pdf-gerar-texto">{gerandoPDF ? `Gerando PDF... ${progressoPDF}%` : exportacaoConcluida ? 'PDF pronto' : 'Gerar PDF'}</span>
                 </button>
               </footer>
             </form>
+            <AnimatePresence>
+              {exportacaoConcluida && <motion.div className="exportacao-sucesso" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} role="status" aria-live="polite">
+                <motion.div className="exportacao-sucesso-check" initial={{ scale: .55 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }}><Check size={34} strokeWidth={3} /></motion.div>
+                <h3>Relatório pronto</h3>
+                <p>O download do PDF foi iniciado. Confira os downloads do navegador para abrir ou salvar o arquivo.</p>
+                <button type="button" className="relatorios-exportar-button" onClick={() => setModalExportacao(false)}>Concluir</button>
+              </motion.div>}
+            </AnimatePresence>
           </section>
         </ModalBase>
       )}

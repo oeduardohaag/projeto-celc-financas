@@ -15,9 +15,13 @@ export function useExportacaoRelatorio(contas) {
   const [erroExportacao, setErroExportacao] = useState('')
   const [saldosAtuais, setSaldosAtuais] = useState(null)
   const [gerandoPDF, setGerandoPDF] = useState(false)
+  const [progressoPDF, setProgressoPDF] = useState(0)
+  const [exportacaoConcluida, setExportacaoConcluida] = useState(false)
 
   async function abrirExportacao() {
     setErroExportacao('')
+    setProgressoPDF(0)
+    setExportacaoConcluida(false)
     setModalExportacao(true)
     if (!saldosAtuais) {
       try {
@@ -40,18 +44,26 @@ export function useExportacaoRelatorio(contas) {
     if (!informacoesExportacao.length) return setErroExportacao('Selecione ao menos uma informação financeira.')
     setErroExportacao('')
     setGerandoPDF(true)
+    setProgressoPDF(0)
+    setExportacaoConcluida(false)
+    let progressoTimer
     try {
-      await new Promise((resolver) => requestAnimationFrame(() => setTimeout(resolver, 0)))
+      progressoTimer = window.setInterval(() => setProgressoPDF((atual) => Math.min(atual + 3, 88)), 32)
+      await new Promise((resolver) => window.setTimeout(resolver, 980))
       gerarRelatorioPDF({
         titulo, dataInicio: dataInicioExportacao, dataFim: dataFimExportacao,
         filtros: { ...selecaoFiltrosExportacao, ocultarMembros },
         informacoes: informacoesExportacao, contas, saldos: saldosAtuais,
       })
-      setModalExportacao(false)
+      window.clearInterval(progressoTimer)
+      setProgressoPDF(100)
+      setExportacaoConcluida(true)
     } catch (erro) {
       console.error('Erro ao gerar relatório PDF:', erro)
       setErroExportacao('Não foi possível gerar o PDF. Tente novamente.')
+      setProgressoPDF(0)
     } finally {
+      window.clearInterval(progressoTimer)
       setGerandoPDF(false)
     }
     return undefined
@@ -61,6 +73,6 @@ export function useExportacaoRelatorio(contas) {
     modalExportacao, setModalExportacao, tituloExportacao, setTituloExportacao,
     dataInicioExportacao, setDataInicioExportacao, dataFimExportacao, setDataFimExportacao,
     selecaoFiltrosExportacao, setSelecaoFiltrosExportacao, ocultarMembros, setOcultarMembros,
-    informacoesExportacao, setInformacoesExportacao, erroExportacao, gerandoPDF, abrirExportacao, exportarPDF,
+    informacoesExportacao, setInformacoesExportacao, erroExportacao, gerandoPDF, progressoPDF, exportacaoConcluida, abrirExportacao, exportarPDF,
   }
 }
