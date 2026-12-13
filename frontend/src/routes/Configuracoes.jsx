@@ -7,7 +7,7 @@ import {
   Save,
   RotateCcw,
   Wallet,
-  TrendingUp 
+  TrendingUp
 } from "lucide-react";
 
 import "./Configuracoes.css";
@@ -138,7 +138,7 @@ export default function Configuracoes() {
           <div className="configuracoes-card-header">
 
             <div className="configuracoes-card-icone">
-              <TrendingUp  size={22} />
+              <TrendingUp size={22} />
             </div>
 
             <div>

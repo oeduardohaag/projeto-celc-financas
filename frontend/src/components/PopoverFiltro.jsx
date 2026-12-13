@@ -64,34 +64,34 @@ export default function PopoverFiltro({ label, resumo, children, className = '',
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       <AnimatePresence>
-      {aberto && (
-        <div className="popover-filtro-animado" key="popover-open">
-        <motion.button type="button" className="popover-filtro-backdrop" aria-label="Fechar opções" onClick={() => setAberto(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .18 }} />
-        <motion.div
-          id={`${id}-panel`}
-          className={`popover-filtro-panel${alinharDireita ? ' alinhado-direita' : ''}`}
-          role={modoSelecaoUnica ? 'radiogroup' : 'group'}
-          aria-labelledby={`${id}-trigger`}
-          initial={window.matchMedia('(max-width: 768px)').matches ? { opacity: 0, y: 56 } : { opacity: 0, y: -4, scale: .96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={window.matchMedia('(max-width: 768px)').matches ? { opacity: 0, y: 70 } : { opacity: 0, y: -4, scale: .96 }}
-          transition={{ duration: .2, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {modoSelecaoUnica ? options.map((opcao) => (
-            <label className="popover-filtro-opcao" key={opcao.value}>
-              <input
-                type="radio"
-                name={`${id}-option`}
-                value={opcao.value}
-                checked={String(value ?? '') === String(opcao.value)}
-                onChange={() => selecionarOpcao(opcao.value)}
-              />
-              <span>{opcao.label}</span>
-            </label>
-          )) : children}
-        </motion.div>
-        </div>
-      )}
+        {aberto && (
+          <div className="popover-filtro-animado" key="popover-open">
+            <motion.button type="button" className="popover-filtro-backdrop" aria-label="Fechar opções" onClick={() => setAberto(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .18 }} />
+            <motion.div
+              id={`${id}-panel`}
+              className={`popover-filtro-panel${alinharDireita ? ' alinhado-direita' : ''}`}
+              role={modoSelecaoUnica ? 'radiogroup' : 'group'}
+              aria-labelledby={`${id}-trigger`}
+              initial={window.matchMedia('(max-width: 768px)').matches ? { opacity: 0, y: 56 } : { opacity: 0, y: -4, scale: .96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={window.matchMedia('(max-width: 768px)').matches ? { opacity: 0, y: 70 } : { opacity: 0, y: -4, scale: .96 }}
+              transition={{ duration: .2, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {modoSelecaoUnica ? options.map((opcao) => (
+                <label className="popover-filtro-opcao" key={opcao.value}>
+                  <input
+                    type="radio"
+                    name={`${id}-option`}
+                    value={opcao.value}
+                    checked={String(value ?? '') === String(opcao.value)}
+                    onChange={() => selecionarOpcao(opcao.value)}
+                  />
+                  <span>{opcao.label}</span>
+                </label>
+              )) : children}
+            </motion.div>
+          </div>
+        )}
       </AnimatePresence>
     </div>
   )

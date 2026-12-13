@@ -85,6 +85,8 @@ export function useDadosGraficos() {
     return Array.from(grupos.entries()).map(([nome, valor]) => ({ nome, valor })).sort((a, b) => b.valor - a.valor)
   }, [contasFiltradas])
 
-  return { carregando, anoSelecionado, setAnoSelecionado, origemSelecionada, setOrigemSelecionada,
-    metaArrecadacao, mostrarMeta, setMostrarMeta, anosDisponiveis, dadosMensais, dadosDistribuicao, dadosDistribuicaoDespesas }
+  return {
+    carregando, anoSelecionado, setAnoSelecionado, origemSelecionada, setOrigemSelecionada,
+    metaArrecadacao, mostrarMeta, setMostrarMeta, anosDisponiveis, dadosMensais, dadosDistribuicao, dadosDistribuicaoDespesas
+  }
 }

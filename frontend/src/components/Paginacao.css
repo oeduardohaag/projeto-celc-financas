@@ -42,7 +42,10 @@
     transition: background 0.2s, border-color 0.2s;
 }
 
-.paginacao-btn:focus-visible { outline: 3px solid rgba(212, 175, 55, .45); outline-offset: 2px; }
+.paginacao-btn:focus-visible {
+    outline: 3px solid rgba(212, 175, 55, .45);
+    outline-offset: 2px;
+}
 
 .paginacao-btn:hover:not(:disabled) {
     background: var(--gold-soft, #fbf4d9);

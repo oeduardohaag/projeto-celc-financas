@@ -25,7 +25,7 @@ export default function ModalBase({ children, className, onClose, fecharNoBackdr
     const dialog = overlayRef.current?.querySelector('[role="dialog"]')
     const primeiroFocavel = dialog?.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled])')
       || dialog?.querySelector(seletorFocaveis)
-    ;(primeiroFocavel || dialog)?.focus()
+      ; (primeiroFocavel || dialog)?.focus()
 
     function aoPressionarTecla(evento) {
       if (evento.key === 'Escape') {
