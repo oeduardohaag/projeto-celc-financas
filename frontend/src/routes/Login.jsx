@@ -51,6 +51,8 @@ function Login({ onEntrar }) {
             <p>Faça login para acessar o sistema</p>
           </header>
 
+          <h1 className="login-mobile-title">CELC Finanças</h1>
+
           <form onSubmit={handleSubmit} className="login-form">
             <label htmlFor="usuario">Usuário</label>
             <input
