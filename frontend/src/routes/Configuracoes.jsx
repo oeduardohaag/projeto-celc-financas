@@ -167,7 +167,7 @@ export default function Configuracoes() {
         </section>
 
         {mensagem && (
-          <div className="configuracoes-mensagem">{mensagem}</div>
+          <div className="configuracoes-mensagem" role="status" aria-live="polite">{mensagem}</div>
         )}
 
         <div className="configuracoes-acoes">
@@ -190,8 +190,9 @@ export default function Configuracoes() {
             type="submit"
             className="configuracoes-botao principal"
             disabled={salvando}
+            aria-busy={salvando}
           >
-            <Save size={18} />
+            {salvando ? <span className="loading-spinner" aria-hidden="true" /> : <Save size={18} />}
             {salvando ? "Salvando..." : "Salvar configurações"}
           </button>
 
