@@ -131,22 +131,10 @@
     margin-top: 6px;
 }
 
-.confirm-feedback .confirm-feedback-close {
-    display: inline-flex;
-    min-width: 140px;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    margin-top: 6px;
-    padding: 0 16px;
+.confirm-submit .confirm-feedback-close {
     border-color: #15803d;
-    border-radius: 10px;
     background: #15803d;
     color: #fff;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: none;
 }
 
 .confirm-feedback .confirm-feedback-close:hover:not(:disabled) {
