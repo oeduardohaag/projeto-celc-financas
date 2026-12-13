@@ -1,10 +1,29 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import { Plus, Trash2, Edit3, CreditCardCheck, Wallet, X } from 'lucide-react'
+import { Plus, Trash2, Edit3, CreditCardCheck, Wallet, X, Upload, Download, FileSpreadsheet } from 'lucide-react'
 import api from '../services/api'
 import './Contas.css'
 import { usePaginacao } from '../hooks/usePaginacao'
 import Paginacao from '../components/Paginacao'
+import ModalBase from '../components/ModalBase'
+import PopoverFiltro from '../components/PopoverFiltro'
+import { formatarData, formatarMoeda } from '../utils/formatacao'
+import NumeroAnimado from '../components/NumeroAnimado'
+
+const categoriasFiltro = ['Dízimo', 'Oferta', 'Transferencia', 'Desp. Administrativa', 'Energia', 'Limpeza', 'Água', 'Subsídio Pastoral']
+const metodosFiltro = ['Dinheiro', 'PIX', 'Débito', 'Crédito', 'Boleto']
+const statusFiltro = ['Pendente', 'Pago', 'Atrasado']
+
+function resumoSelecao(valores, vazio) {
+  if (!valores.length) return vazio
+  return valores.length <= 2 ? valores.join(', ') : `${valores.length} selecionados`
+}
+
+function formatarMesFiltro(mes) {
+  if (!mes) return ''
+  const [ano, numeroMes] = mes.split('-')
+  return `${numeroMes}/${ano}`
+}
 
 function Contas() {
   const { saldos, recarregarSaldos } = useOutletContext()
@@ -17,6 +36,14 @@ function Contas() {
   const [modalAberto, setModalAberto] = useState(false)
   const [contaEmEdicao, setContaEmEdicao] = useState(null)
   const [carregando, setCarregando] = useState(false)
+  const [salvando, setSalvando] = useState(false)
+  const [importacaoAberta, setImportacaoAberta] = useState(false)
+  const [arquivoImportacao, setArquivoImportacao] = useState(null)
+  const [importando, setImportando] = useState(false)
+  const [erroImportacao, setErroImportacao] = useState('')
+  const [resultadoImportacao, setResultadoImportacao] = useState(null)
+  const [retornarImportacaoAposEdicao, setRetornarImportacaoAposEdicao] = useState(false)
+  const inputImportacaoRef = useRef(null)
 
   // Campos do formulário
   const [nomeConta, setNomeConta] = useState('')
@@ -32,34 +59,12 @@ function Contas() {
 
   // Filtros de pesquisa
   const [filtroClassificacao, setFiltroClassificacao] = useState('')
-  const [filtroCategoria, setFiltroCategoria] = useState('')
-  const [filtroMetodoPgto, setFiltroMetodoPgto] = useState('')
-  const [filtroStatusConta, setFiltroStatusConta] = useState('')
+  const [filtroCategoria, setFiltroCategoria] = useState([])
+  const [filtroMetodoPgto, setFiltroMetodoPgto] = useState([])
+  const [filtroStatusConta, setFiltroStatusConta] = useState([])
   const [filtroOrigem, setFiltroOrigem] = useState('')
-  const [filtroMes, setFiltroMes] = useState('')
-
-  // Formata a data para ser exibida no padrão brasileiro
-  function formatarData(dataIso) {
-    // Retorna um traço se a data for nula, vazia ou indefinida
-    if (!dataIso) return '-';
-
-    // Garante que é string e divide com segurança
-    const dataPura = String(dataIso).split('T')[0];
-    const partes = dataPura.split('-');
-
-    if (partes.length !== 3) return '';
-
-    const [ano, mes, dia] = partes;
-    return `${dia}/${mes}/${ano}`;
-  }
-
-  // Formata os valores para reais.
-  function formatarReais(valor) {
-    return Number(valor).toLocaleString('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    })
-  }
+  const [filtroMesInicio, setFiltroMesInicio] = useState('')
+  const [filtroMesFim, setFiltroMesFim] = useState('')
 
   // Buscar as contas e os membros quanto o componente carrega
   async function carregarDadosIniciais() {
@@ -93,6 +98,7 @@ function Contas() {
 
   // Abre o modal para cadastro
   function abrirModalCadastro() {
+    setRetornarImportacaoAposEdicao(false)
     setContaEmEdicao(null)
     setNomeConta('')
     setClassificacao('Receita')
@@ -109,6 +115,7 @@ function Contas() {
 
   // Abre o modal para edição
   function abrirModalEdicao(conta) {
+    setRetornarImportacaoAposEdicao(false)
     setContaEmEdicao(conta)
     setNomeConta(conta.nome_conta || '')
     setClassificacao(conta.classificacao || 'Receita')
@@ -123,9 +130,60 @@ function Contas() {
     setModalAberto(true)
   }
 
+  function editarContaImportada(conta) {
+    setImportacaoAberta(false)
+    abrirModalEdicao(conta)
+    setRetornarImportacaoAposEdicao(true)
+  }
+
+  function fecharModalConta() {
+    if (salvando) return
+    setModalAberto(false)
+    if (retornarImportacaoAposEdicao) {
+      setRetornarImportacaoAposEdicao(false)
+      setImportacaoAberta(true)
+    }
+  }
+
+  function baixarModeloImportacao() {
+    const cabecalho = 'nome_conta;tipo;categoria;valor;metodo_pgto;status_conta;data_vencimento;data_pgto;origem'
+    const exemplo = 'Exemplo de conta;Receita;Dízimo;1250,50;PIX;Pendente;31/12/2026;;Criciúma'
+    const arquivo = new Blob([`\uFEFF${cabecalho}\r\n${exemplo}\r\n`], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(arquivo)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'modelo-importacao-contas.csv'
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  async function importarPlanilha(evento) {
+    evento.preventDefault()
+    if (!arquivoImportacao || importando) return
+    setImportando(true)
+    setErroImportacao('')
+    setResultadoImportacao(null)
+    try {
+      const formulario = new FormData()
+      formulario.append('arquivo', arquivoImportacao)
+      const resposta = await api.post('/contas/importar', formulario, { headers: { 'Content-Type': 'multipart/form-data' } })
+      const resultado = resposta.data?.dados || resposta.data
+      setResultadoImportacao(resultado)
+      if (resultado.importadasCount > 0) {
+        await carregarDadosIniciais()
+        if (recarregarSaldos) await recarregarSaldos()
+      }
+    } catch (erro) {
+      setErroImportacao(erro.response?.data?.mensagem || 'Não foi possível importar a planilha. Verifique o arquivo e tente novamente.')
+    } finally {
+      setImportando(false)
+    }
+  }
+
   // CADASTRAR OU ATUALIZAR CONTA
   async function salvarConta(evento) {
     evento.preventDefault()
+    if (salvando) return
 
     if (!nomeConta.trim() || !valor || !dataVencimento) {
       alert('Preencha os campos obrigatórios: Nome, Valor e Data de Vencimento.')
@@ -156,10 +214,21 @@ function Contas() {
       membro_id: membroId ? Number(membroId) : null,
     }
 
+    setSalvando(true)
     try {
       const contaId = contaEmEdicao?.id || contaEmEdicao?.conta_id
       if (contaEmEdicao) {
-        await api.put(`/contas/${contaId}`, dadosPayload)
+        const resposta = await api.put(`/contas/${contaId}`, dadosPayload)
+        if (retornarImportacaoAposEdicao && resultadoImportacao) {
+          const contaAtualizada = resposta.data?.dados || resposta.data
+          const membroAtualizado = membros.find((membro) => String(membro.id || membro.membro_id) === String(contaAtualizada.membro_id))
+          setResultadoImportacao((atual) => ({
+            ...atual,
+            importadas: atual.importadas.map((item) => String(item.conta.id || item.conta.conta_id) === String(contaId)
+              ? { ...item, conta: { ...item.conta, ...contaAtualizada, nome_membro: membroAtualizado?.nome || null } }
+              : item),
+          }))
+        }
         alert('Conta atualizada com sucesso!')
       } else {
         await api.post('/contas', dadosPayload)
@@ -167,11 +236,17 @@ function Contas() {
       }
 
       setModalAberto(false)
+      if (retornarImportacaoAposEdicao) {
+        setRetornarImportacaoAposEdicao(false)
+        setImportacaoAberta(true)
+      }
       carregarDadosIniciais()
       if (recarregarSaldos) recarregarSaldos()
     } catch (erro) {
       console.error('Erro ao salvar conta:', erro)
       alert(erro.response?.data?.erro || 'Erro ao processar a operação.')
+    } finally {
+      setSalvando(false)
     }
   }
 
@@ -213,27 +288,24 @@ function Contas() {
 
   function limparFiltros() {
     setFiltroClassificacao('')
-    setFiltroCategoria('')
-    setFiltroMetodoPgto('')
-    setFiltroStatusConta('')
+    setFiltroCategoria([])
+    setFiltroMetodoPgto([])
+    setFiltroStatusConta([])
     setFiltroOrigem('')
-    setFiltroMes('')
+    setFiltroMesInicio('')
+    setFiltroMesFim('')
   }
 
   const contasFiltradas = Array.isArray(contas) ? contas.filter((conta) => {
     const matchClassificacao = filtroClassificacao ? conta.classificacao === filtroClassificacao : true
-    const matchCategoria = filtroCategoria ? conta.categoria === filtroCategoria : true
-    const matchMetodoPgto = filtroMetodoPgto ? conta.metodo_pgto === filtroMetodoPgto : true
+    const matchCategoria = filtroCategoria.length ? filtroCategoria.includes(conta.categoria) : true
+    const matchMetodoPgto = filtroMetodoPgto.length ? filtroMetodoPgto.includes(conta.metodo_pgto) : true
     const matchOrigem = filtroOrigem ? conta.origem === filtroOrigem : true
-    const matchStatusConta = filtroStatusConta ? conta.status_conta === filtroStatusConta : true
+    const matchStatusConta = filtroStatusConta.length ? filtroStatusConta.includes(conta.status_conta) : true
 
-    let matchMes = true
-    if (filtroMes && conta.data_vencimento) {
-      const mesConta = conta.data_vencimento.split('T')[0].substring(0, 7) // Formato YYYY-MM
-      matchMes = mesConta === filtroMes
-    } else if (filtroMes) {
-      matchMes = false
-    }
+    const mesConta = conta.data_vencimento ? conta.data_vencimento.split('T')[0].substring(0, 7) : ''
+    const matchMes = (!filtroMesInicio || (mesConta && mesConta >= filtroMesInicio))
+      && (!filtroMesFim || (mesConta && mesConta <= filtroMesFim))
 
     return matchClassificacao && matchCategoria && matchMetodoPgto && matchStatusConta && matchOrigem && matchMes
   }) : []
@@ -254,7 +326,8 @@ function Contas() {
     filtroMetodoPgto,
     filtroStatusConta,
     filtroOrigem,
-    filtroMes,
+    filtroMesInicio,
+    filtroMesFim,
     setPaginaAtual,
   ])
 
@@ -267,14 +340,19 @@ function Contas() {
           <p>Gerencie as contas financeiras da CELC.</p>
         </div>
 
-        <button
-          type="button"
-          className="nova-conta-button"
-          onClick={abrirModalCadastro}
-        >
-          <Plus size={18} />
-          Nova conta
-        </button>
+        <div className="contas-header-acoes">
+          <button type="button" className="importar-contas-button" onClick={() => {
+            setImportacaoAberta(true)
+            setErroImportacao('')
+          }}>
+            <Upload size={17} />
+            Importar Planilha
+          </button>
+          <button type="button" className="nova-conta-button" onClick={abrirModalCadastro}>
+            <Plus size={18} />
+            Nova conta
+          </button>
+        </div>
       </header>
 
       <section className="contas-resumo">
@@ -285,7 +363,7 @@ function Contas() {
 
           <div>
             <span>Saldo total</span>
-            <strong>{formatarReais(saldoTotal)}</strong>
+            <strong className={saldoTotal > 0 ? 'saldo-positivo' : saldoTotal < 0 ? 'saldo-negativo' : ''}><NumeroAnimado valor={saldoTotal} formatar={formatarMoeda} /></strong>
             <small>{contas.length} conta(s) cadastrada(s)</small>
           </div>
         </article>
@@ -300,69 +378,51 @@ function Contas() {
         </div>
 
         <div className="contas-filtros">
-          <div>
-            <label>Tipo</label>
-            <select value={filtroClassificacao} onChange={(e) => setFiltroClassificacao(e.target.value)}>
-              <option value="">Todas</option>
-              <option value="Receita">Receita</option>
-              <option value="Despesa">Despesa</option>
-            </select>
-          </div>
+          <PopoverFiltro label="Tipo" value={filtroClassificacao} onChange={(e) => setFiltroClassificacao(e.target.value)} options={[
+            { value: '', label: 'Todas' }, { value: 'Receita', label: 'Receita' }, { value: 'Despesa', label: 'Despesa' },
+          ]} />
 
-          <div>
-            <label>Categoria</label>
-            <select value={filtroCategoria} onChange={(e) => setFiltroCategoria(e.target.value)}>
-              <option value="">Todas</option>
-              <option value="Dízimo">Dízimo</option>
-              <option value="Oferta">Oferta</option>
-              <option value="Transferencia">Transferência</option>
-              <option value="Desp. Administrativa">Desp. Administrativa</option>
-              <option value="Energia">Energia</option>
-              <option value="Limpeza">Limpeza</option>
-              <option value="Água">Água</option>
-              <option value="Subsídio Pastoral">Subsídio Pastoral</option>
-            </select>
-          </div>
+          <PopoverFiltro label="Categoria" resumo={resumoSelecao(filtroCategoria, 'Todas')}>
+            {categoriasFiltro.map((opcao) => <label className="popover-filtro-opcao" key={opcao}>
+              <input type="checkbox" checked={filtroCategoria.includes(opcao)} onChange={() => setFiltroCategoria((atual) => atual.includes(opcao) ? atual.filter((item) => item !== opcao) : [...atual, opcao])} />
+              <span>{opcao}</span>
+            </label>)}
+          </PopoverFiltro>
 
-          <div>
-            <label>Forma de Pagamento</label>
-            <select value={filtroMetodoPgto} onChange={(e) => setFiltroMetodoPgto(e.target.value)}>
-              <option value="">Todos</option>
-              <option value="Dinheiro">Dinheiro</option>
-              <option value="PIX">PIX</option>
-              <option value="Débito">Débito</option>
-              <option value="Crédito">Crédito</option>
-              <option value="Boleto">Boleto</option>
-            </select>
-          </div>
+          <PopoverFiltro label="Forma de Pagamento" resumo={resumoSelecao(filtroMetodoPgto, 'Todas')}>
+            {metodosFiltro.map((opcao) => <label className="popover-filtro-opcao" key={opcao}>
+              <input type="checkbox" checked={filtroMetodoPgto.includes(opcao)} onChange={() => setFiltroMetodoPgto((atual) => atual.includes(opcao) ? atual.filter((item) => item !== opcao) : [...atual, opcao])} />
+              <span>{opcao}</span>
+            </label>)}
+          </PopoverFiltro>
 
-          <div>
-            <label>Status</label>
-            <select value={filtroStatusConta} onChange={(e) => setFiltroStatusConta(e.target.value)}>
-              <option value="">Todos</option>
-              <option value="Pendente">Pendente</option>
-              <option value="Pago">Pago</option>
-              <option value="Atrasado">Atrasado</option>
-            </select>
-          </div>
+          <PopoverFiltro label="Status" resumo={resumoSelecao(filtroStatusConta, 'Todos')}>
+            {statusFiltro.map((opcao) => <label className="popover-filtro-opcao" key={opcao}>
+              <input type="checkbox" checked={filtroStatusConta.includes(opcao)} onChange={() => setFiltroStatusConta((atual) => atual.includes(opcao) ? atual.filter((item) => item !== opcao) : [...atual, opcao])} />
+              <span>{opcao}</span>
+            </label>)}
+          </PopoverFiltro>
 
-          <div>
-            <label>Origem</label>
-            <select value={filtroOrigem} onChange={(e) => setFiltroOrigem(e.target.value)}>
-              <option value="">Todos</option>
-              <option value="Criciúma">Criciúma</option>
-              <option value="Araranguá">Araranguá</option>
-            </select>
-          </div>
+          <PopoverFiltro label="Origem" value={filtroOrigem} onChange={(e) => setFiltroOrigem(e.target.value)} options={[
+            { value: '', label: 'Todos' }, { value: 'Criciúma', label: 'Criciúma' }, { value: 'Araranguá', label: 'Araranguá' },
+          ]} />
 
-          <div>
-            <label>Mês de Vencimento</label>
-            <input
-              type="month"
-              value={filtroMes}
-              onChange={(e) => setFiltroMes(e.target.value)}
-            />
-          </div>
+          <PopoverFiltro
+            label="Mês de Vencimento"
+            resumo={filtroMesInicio && filtroMesFim
+              ? `${formatarMesFiltro(filtroMesInicio)} – ${formatarMesFiltro(filtroMesFim)}`
+              : filtroMesInicio ? `A partir de ${formatarMesFiltro(filtroMesInicio)}`
+                : filtroMesFim ? `Até ${formatarMesFiltro(filtroMesFim)}` : 'Todos os meses'}
+          >
+            <div className="popover-filtro-periodo">
+              <label htmlFor="filtro-mes-inicio">Mês de início
+                <input id="filtro-mes-inicio" type="month" max={filtroMesFim || undefined} value={filtroMesInicio} onChange={(evento) => setFiltroMesInicio(evento.target.value)} />
+              </label>
+              <label htmlFor="filtro-mes-fim">Mês de fim
+                <input id="filtro-mes-fim" type="month" min={filtroMesInicio || undefined} value={filtroMesFim} onChange={(evento) => setFiltroMesFim(evento.target.value)} />
+              </label>
+            </div>
+          </PopoverFiltro>
 
           <button
             type="button"
@@ -394,7 +454,7 @@ function Contas() {
             <tbody>
               {carregando ? (
                 <tr>
-                  <td colSpan="11" className="contas-vazias">Carregando as contas...</td>
+                  <td colSpan="11" className="contas-vazias"><span className="loading-inline"><span className="loading-spinner" aria-hidden="true" />Carregando as contas...</span></td>
                 </tr>
               ) : (
                 contasPaginadas.map((conta) => (
@@ -402,7 +462,7 @@ function Contas() {
                     <td>{conta.nome_conta}</td>
                     <td>{conta.classificacao}</td>
                     <td>{conta.categoria}</td>
-                    <td>{formatarReais(conta.valor)}</td>
+                    <td>{formatarMoeda(conta.valor)}</td>
                     <td>{conta.metodo_pgto}</td>
                     <td>
                       <span className={`status-badge status-${conta.status_conta?.toLowerCase()}`}>
@@ -467,15 +527,105 @@ function Contas() {
         </div>
       </section >
 
+      {importacaoAberta && (
+        <ModalBase className="modal-overlay importacao-contas-overlay" onClose={() => { if (!importando) setImportacaoAberta(false) }}>
+          <section className="importacao-contas-modal" role="dialog" aria-modal="true" aria-labelledby="importacao-contas-titulo">
+            <header className="conta-modal-header">
+              <div>
+                <h2 id="importacao-contas-titulo">Importar contas por planilha</h2>
+                <p>Envie um arquivo Excel ou CSV. Linhas válidas serão importadas mesmo que outras tenham erros.</p>
+              </div>
+              <button type="button" className="modal-close-button" onClick={() => { if (!importando) setImportacaoAberta(false) }} disabled={importando} aria-label="Fechar importação">
+                <X size={21} />
+              </button>
+            </header>
+
+            <div className="importacao-contas-corpo">
+              <div className="importacao-instrucoes">
+                <FileSpreadsheet size={22} />
+                <div>
+                  <strong>Use os cabeçalhos esperados</strong>
+                  <p>nome_conta, tipo, categoria, valor, metodo_pgto, status_conta, data_vencimento, data_pgto e origem. As datas devem estar em DD/MM/AAAA.</p>
+                </div>
+                <button type="button" className="importacao-modelo-button" onClick={baixarModeloImportacao}>
+                  <Download size={16} /> Baixar modelo CSV
+                </button>
+              </div>
+
+              <form className="importacao-upload-form" onSubmit={importarPlanilha}>
+                <label htmlFor="arquivo-contas-importacao">Arquivo .xlsx ou .csv</label>
+                <input
+                  ref={inputImportacaoRef}
+                  id="arquivo-contas-importacao"
+                  type="file"
+                  accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+                  onChange={(evento) => {
+                    setArquivoImportacao(evento.target.files?.[0] || null)
+                    setResultadoImportacao(null)
+                    setErroImportacao('')
+                  }}
+                  disabled={importando}
+                />
+                <button className="nova-conta-button" type="submit" disabled={!arquivoImportacao || importando}>
+                  {importando ? <><span className="loading-spinner" aria-hidden="true" /> Importando...</> : <><Upload size={16} /> Importar arquivo</>}
+                </button>
+              </form>
+
+              {erroImportacao && <p className="importacao-erro-geral" role="alert">{erroImportacao}</p>}
+
+              {resultadoImportacao && (
+                <section className="importacao-resultado" aria-live="polite">
+                  <div className="importacao-resumo">
+                    <strong>{resultadoImportacao.importadasCount} importada(s)</strong>
+                    <span>{resultadoImportacao.errosCount} linha(s) com erro</span>
+                    <small>{resultadoImportacao.totalLinhas} linha(s) processada(s)</small>
+                  </div>
+
+                  {!!resultadoImportacao.importadas?.length && (
+                    <div className="importacao-lista-secao">
+                      <h3>Importadas — revise e vincule um membro se necessário</h3>
+                      <div className="importacao-tabela-wrapper">
+                        <table className="importacao-tabela">
+                          <thead><tr><th>Linha</th><th>Conta</th><th>Tipo</th><th>Categoria</th><th>Valor</th><th>Vencimento</th><th>Membro</th><th>Ação</th></tr></thead>
+                          <tbody>{resultadoImportacao.importadas.map(({ linha, conta }) => (
+                            <tr key={`${linha}-${conta.id || conta.conta_id}`}>
+                              <td>{linha}</td><td>{conta.nome_conta}</td><td>{conta.classificacao}</td><td>{conta.categoria}</td>
+                              <td>{formatarMoeda(conta.valor)}</td><td>{formatarData(conta.data_vencimento)}</td><td>{conta.nome_membro || '-'}</td>
+                              <td><button type="button" className="importacao-editar-button" onClick={() => editarContaImportada(conta)}><Edit3 size={15} /> Editar</button></td>
+                            </tr>
+                          ))}</tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                  {!!resultadoImportacao.erros?.length && (
+                    <div className="importacao-lista-secao importacao-lista-erros">
+                      <h3>Linhas para corrigir na planilha</h3>
+                      <div className="importacao-erros-lista">
+                        {resultadoImportacao.erros.map((item) => (
+                          <article className="importacao-erro-linha" key={item.linha}>
+                            <strong>Linha {item.linha}</strong>
+                            <ul>{item.mensagens.map((mensagem, indice) => <li key={`${item.linha}-${indice}`}>{mensagem}</li>)}</ul>
+                            <details><summary>Ver dados lidos</summary><code>{JSON.stringify(item.dados)}</code></details>
+                          </article>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </section>
+              )}
+            </div>
+
+            <footer className="modal-actions">
+              <button type="button" className="modal-cancel-button" onClick={() => { if (!importando) setImportacaoAberta(false) }} disabled={importando}>Fechar</button>
+            </footer>
+          </section>
+        </ModalBase>
+      )}
+
       {modalAberto && (
-        <div
-          className="modal-overlay"
-          onMouseDown={(evento) => {
-            if (evento.target === evento.currentTarget) {
-              setModalAberto(false)
-            }
-          }}
-        >
+        <ModalBase className="modal-overlay" onClose={fecharModalConta}>
           <section
             className="conta-modal"
             role="dialog"
@@ -493,7 +643,8 @@ function Contas() {
               <button
                 type="button"
                 className="modal-close-button"
-                onClick={() => setModalAberto(false)}
+                onClick={fecharModalConta}
+                disabled={salvando}
                 aria-label="Fechar janela"
               >
                 <X size={21} />
@@ -501,141 +652,108 @@ function Contas() {
             </header>
 
             <form className="account-form" onSubmit={salvarConta}>
-              <label htmlFor="nome-conta">Nome da Conta (máx. 25 carac.)</label>
-              <input
-                id="nome-conta"
-                type="text"
-                maxLength={25}
-                placeholder="Ex.: Conta principal"
-                value={nomeConta}
-                onChange={(e) => setNomeConta(e.target.value)}
-                required
-              />
+              <div className="account-form-grid">
+                <div className="account-field"><label htmlFor="nome-conta">Nome da Conta (máx. 25 carac.)</label>
+                  <input
+                    id="nome-conta"
+                    type="text"
+                    maxLength={25}
+                    placeholder="Ex.: Conta principal"
+                    value={nomeConta}
+                    onChange={(e) => setNomeConta(e.target.value)}
+                    required
+                  /></div>
 
-              <label htmlFor="classificacao-conta">Tipo</label>
-              <select
-                id="classificacao-conta"
-                value={classificacao}
-                onChange={(e) => setClassificacao(e.target.value)}
-              >
-                <option value="Receita">Receita</option>
-                <option value="Despesa">Despesa</option>
-              </select>
+                <PopoverFiltro className="account-field" id="classificacao-conta" label="Tipo" value={classificacao} onChange={(e) => setClassificacao(e.target.value)} options={[
+                  { value: 'Receita', label: 'Receita' }, { value: 'Despesa', label: 'Despesa' },
+                ]} />
 
-              <label htmlFor="categoria-conta">Categoria</label>
-              <select
-                id="categoria-conta"
-                value={categoria}
-                onChange={(e) => setCategoria(e.target.value)}
-              >
-                <option value="Dízimo">Dízimo</option>
-                <option value="Oferta">Oferta</option>
-                <option value="Transferencia">Transferência</option>
-                <option value="Desp. Administrativa">Desp. Administrativa</option>
-                <option value="Energia">Energia</option>
-                <option value="Limpeza">Limpeza</option>
-                <option value="Água">Água</option>
-                <option value="Subsídio Pastoral">Subsídio Pastoral</option>
-              </select>
+                <PopoverFiltro className="account-field" id="categoria-conta" label="Categoria" value={categoria} onChange={(e) => setCategoria(e.target.value)} options={[
+                  { value: 'Dízimo', label: 'Dízimo' }, { value: 'Oferta', label: 'Oferta' },
+                  { value: 'Transferencia', label: 'Transferência' }, { value: 'Desp. Administrativa', label: 'Desp. Administrativa' },
+                  { value: 'Energia', label: 'Energia' }, { value: 'Limpeza', label: 'Limpeza' },
+                  { value: 'Água', label: 'Água' }, { value: 'Subsídio Pastoral', label: 'Subsídio Pastoral' },
+                ]} />
 
-              <label htmlFor="valor-conta">Valor (R$)</label>
-              <input
-                id="valor-conta"
-                type="number"
-                min="0.01"
-                step="0.01"
-                placeholder="Ex.: 150.00"
-                value={valor}
-                onChange={(e) => setValor(e.target.value)}
-                required
-              />
+                <div className="account-field"><label htmlFor="valor-conta">Valor (R$)</label>
+                  <input
+                    id="valor-conta"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Ex.: 150.00"
+                    value={valor}
+                    onChange={(e) => setValor(e.target.value)}
+                    required
+                  /></div>
 
-              <label htmlFor="metodo-conta">Forma de Pagamento</label>
-              <select
-                id="metodo-conta"
-                value={metodoPgto}
-                onChange={(e) => setMetodoPgto(e.target.value)}
-                required
-              >
-                <option value="">Selecione o método</option>
-                <option value="Dinheiro">Dinheiro</option>
-                <option value="PIX">PIX</option>
-                <option value="Débito">Débito</option>
-                <option value="Crédito">Crédito</option>
-                <option value="Boleto">Boleto</option>
-              </select>
+                <PopoverFiltro className="account-field" id="metodo-conta" label="Forma de Pagamento" value={metodoPgto} onChange={(e) => setMetodoPgto(e.target.value)} options={[
+                  { value: '', label: 'Selecione o método' }, { value: 'Dinheiro', label: 'Dinheiro' },
+                  { value: 'PIX', label: 'PIX' }, { value: 'Débito', label: 'Débito' },
+                  { value: 'Crédito', label: 'Crédito' }, { value: 'Boleto', label: 'Boleto' },
+                ]} />
 
-              <label htmlFor="status-conta">Status</label>
-              <select
-                id="status-conta"
-                value={statusConta}
-                onChange={(e) => setStatusConta(e.target.value)}
-              >
-                <option value="Pendente">Pendente</option>
-                <option value="Pago">Pago</option>
-                <option value="Atrasado">Atrasado</option>
-              </select>
+                <PopoverFiltro className="account-field" id="status-conta" label="Status" value={statusConta} onChange={(e) => setStatusConta(e.target.value)} options={[
+                  { value: 'Pendente', label: 'Pendente' }, { value: 'Pago', label: 'Pago' }, { value: 'Atrasado', label: 'Atrasado' },
+                ]} />
 
-              <label htmlFor="origem-conta">Origem</label>
-              <select
-                id="origem"
-                value={origem}
-                onChange={(e) => setOrigem(e.target.value)}
-              >
-                <option value="">Selecione a origem</option>
-                <option value="Criciúma">Criciúma</option>
-                <option value="Araranguá">Araranguá</option>
-              </select>
+                <PopoverFiltro className="account-field" id="origem" label="Origem" value={origem} onChange={(e) => setOrigem(e.target.value)} options={[
+                  { value: '', label: 'Selecione a origem' }, { value: 'Criciúma', label: 'Criciúma' },
+                  { value: 'Araranguá', label: 'Araranguá' },
+                ]} />
 
-              <label htmlFor="vencimento-conta">Data de Vencimento</label>
-              <input
-                id="vencimento-conta"
-                type="date"
-                value={dataVencimento}
-                onChange={(e) => setDataVencimento(e.target.value)}
-                required
-              />
+                <div className="account-field"><label htmlFor="vencimento-conta">Data de Vencimento</label>
+                  <input
+                    id="vencimento-conta"
+                    type="date"
+                    value={dataVencimento}
+                    onChange={(e) => setDataVencimento(e.target.value)}
+                    required
+                  /></div>
 
-              <label htmlFor="pgto-conta">Data de Pagamento (Opcional)</label>
-              <input
-                id="pgto-conta"
-                type="date"
-                value={dataPgto}
-                onChange={(e) => setDataPgto(e.target.value)}
-              />
+                <div className="account-field"><label htmlFor="pgto-conta">Data de Pagamento (Opcional)</label>
+                  <input
+                    id="pgto-conta"
+                    type="date"
+                    value={dataPgto}
+                    onChange={(e) => setDataPgto(e.target.value)}
+                  /></div>
 
-              <label htmlFor="membro-select">Membro Responsável (Opcional)</label>
-              <select
-                id="membro-select"
-                value={membroId}
-                onChange={(e) => setMembroId(e.target.value)}
-              >
-                <option value="">Selecione um membro (opcional)</option>
-                {Array.isArray(membros) && membros.map((membro) => (
-                  <option key={membro.id || membro.membro_id} value={membro.id || membro.membro_id}>
-                    {membro.nome}
-                  </option>
-                ))}
-              </select>
+                <PopoverFiltro
+                  className="account-field"
+                  id="membro-select"
+                  label="Membro Responsável (Opcional)"
+                  value={membroId}
+                  onChange={(e) => setMembroId(e.target.value)}
+                  options={[
+                    { value: '', label: 'Selecione um membro (opcional)' },
+                    ...[...membros].sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR')).map((membro) => ({
+                      value: membro.id || membro.membro_id,
+                      label: membro.nome,
+                    })),
+                  ]}
+                />
 
+              </div>
               <div className="modal-actions">
                 <button
                   type="button"
                   className="modal-cancel-button"
-                  onClick={() => setModalAberto(false)}
+                  onClick={fecharModalConta}
+                  disabled={salvando}
                 >
                   Cancelar
                 </button>
 
-                <button type="submit" className="modal-save-button">
-                  {contaEmEdicao ? 'Salvar Alterações' : 'Cadastrar conta'}
+                <button type="submit" className="modal-save-button" disabled={salvando} aria-busy={salvando}>
+                  {salvando && <span className="loading-spinner" aria-hidden="true" />}
+                  {salvando ? 'Salvando...' : (contaEmEdicao ? 'Salvar Alterações' : 'Cadastrar conta')}
                 </button>
               </div>
             </form>
           </section>
-        </div>
-      )
-      }
+        </ModalBase>
+      )}
     </main >
   )
 }

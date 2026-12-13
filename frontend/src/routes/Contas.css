@@ -113,6 +113,128 @@
   box-shadow: 0 8px 22px rgba(168, 134, 31, .5);
 }
 
+.contas-header-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.importar-contas-button,
+.importacao-modelo-button,
+.importacao-editar-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 1px solid #d9dee6;
+  border-radius: 10px;
+  background: #fff;
+  color: #354252;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .18s, background .18s, color .18s;
+}
+
+.importar-contas-button:hover,
+.importacao-modelo-button:hover,
+.importacao-editar-button:hover {
+  border-color: var(--gold-dark);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.importacao-contas-modal {
+  display: flex;
+  width: min(1080px, 100%);
+  max-height: min(92vh, 940px);
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 26px 18px;
+  border-top: 4px solid var(--gold);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+  animation: modalJanela .25s ease both;
+}
+
+.importacao-contas-modal .conta-modal-header {
+  flex-shrink: 0;
+  margin-right: -26px;
+  margin-left: -26px;
+  padding-right: 26px;
+  padding-left: 26px;
+}
+
+.importacao-contas-corpo {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 2px 2px 12px;
+  scrollbar-gutter: stable;
+}
+
+.importacao-instrucoes {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px;
+  border: 1px solid #eadb9e;
+  border-radius: 12px;
+  background: #fffdf5;
+  color: var(--gold-dark);
+}
+
+.importacao-instrucoes > svg { flex: 0 0 auto; }
+.importacao-instrucoes > div { min-width: 0; flex: 1; }
+.importacao-instrucoes strong { color: var(--ink); font-size: .88rem; }
+.importacao-instrucoes p { margin: 4px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.5; }
+.importacao-modelo-button { min-height: 38px; flex: 0 0 auto; font-size: .76rem; }
+
+.importacao-upload-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px 14px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.importacao-upload-form label { grid-column: 1 / -1; color: var(--ink); font-size: .8rem; font-weight: 600; }
+.importacao-upload-form input { width: 100%; min-width: 0; min-height: 42px; padding: 7px; border: 1px solid #dce1e8; border-radius: 9px; background: #fff; color: var(--text); font-size: .8rem; }
+.importacao-upload-form input::file-selector-button { min-height: 28px; margin-right: 10px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--gold-soft); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.importacao-upload-form .nova-conta-button { min-height: 42px; }
+.importacao-upload-form .nova-conta-button:disabled { opacity: .6; cursor: not-allowed; }
+.importacao-erro-geral { margin: 14px 0 0; padding: 11px 13px; border: 1px solid #fecaca; border-radius: 9px; background: #fef2f2; color: #991b1b; font-size: .82rem; }
+
+.importacao-resultado { margin-top: 20px; }
+.importacao-resumo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 18px; padding: 13px 15px; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: .8rem; }
+.importacao-resumo strong { color: #15803d; }
+.importacao-resumo small { margin-left: auto; }
+.importacao-lista-secao { margin-top: 18px; }
+.importacao-lista-secao h3 { margin: 0 0 10px; color: var(--ink); font-size: .92rem; }
+.importacao-tabela-wrapper { max-height: 310px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; scrollbar-gutter: stable; }
+.importacao-tabela { width: 100%; border-collapse: collapse; font-size: .76rem; text-align: left; }
+.importacao-tabela th, .importacao-tabela td { padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.importacao-tabela th { position: sticky; top: 0; z-index: 1; background: #f7f8fa; color: var(--ink); font-size: .7rem; }
+.importacao-tabela tr:last-child td { border-bottom: 0; }
+.importacao-editar-button { min-height: 32px; padding: 0 10px; font-size: .73rem; }
+.importacao-lista-erros h3 { color: #991b1b; }
+.importacao-erros-lista { display: grid; gap: 9px; }
+.importacao-erro-linha { padding: 12px 14px; border: 1px solid #fecaca; border-left: 4px solid #b91c1c; border-radius: 9px; background: #fffafa; color: #7f1d1d; font-size: .78rem; }
+.importacao-erro-linha ul { display: grid; gap: 4px; margin: 7px 0; padding-left: 20px; }
+.importacao-erro-linha details { margin-top: 8px; color: var(--muted); }
+.importacao-erro-linha summary { cursor: pointer; }
+.importacao-erro-linha code { display: block; overflow-wrap: anywhere; margin-top: 6px; color: #475569; }
+.importacao-contas-modal > .modal-actions { flex-shrink: 0; }
+
 .nova-conta-button:active,
 .modal-save-button:active {
   transform: scale(.98);
@@ -142,7 +264,7 @@
   border-radius: var(--radius);
   background: linear-gradient(180deg, #fff, var(--surface-2));
   box-shadow: var(--shadow);
-  transition: transform .25s, box-shadow .25s;
+  transition: box-shadow .2s;
 }
 
 .conta-resumo-card::before {
@@ -154,8 +276,7 @@
 }
 
 .conta-resumo-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .08);
 }
 
 .conta-resumo-icon {
@@ -189,6 +310,14 @@
   font-size: 1.7rem;
   font-weight: 700;
   letter-spacing: -.02em;
+}
+
+.conta-resumo-card strong.saldo-positivo {
+  color: #15803d;
+}
+
+.conta-resumo-card strong.saldo-negativo {
+  color: var(--danger, #b91c1c);
 }
 
 .conta-resumo-card small {
@@ -228,11 +357,18 @@
   background: var(--surface-2);
 }
 
-.contas-filtros>div {
+.contas-filtros>div:not(.popover-filtro) {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-width: 180px;
+}
+
+.contas-filtros > .popover-filtro {
+  display: flex;
+  flex: 1;
+  min-width: 180px;
+  flex-direction: column;
 }
 
 .contas-filtros label {
@@ -243,6 +379,35 @@
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
+}
+
+/* As opções do popover mantêm checkbox e texto em uma única linha. */
+.contas-filtros .popover-filtro-opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #35404c;
+  font-size: .84rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+}
+
+.contas-filtros .popover-filtro-opcao > span {
+  display: block;
+  flex: 1;
+  margin: 0;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+.contas-filtros .popover-filtro-opcao input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 0;
 }
 
 .contas-filtros select,
@@ -351,8 +516,8 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-width: 36px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid;
   border-radius: 9px;
   font: inherit;
@@ -361,6 +526,10 @@
   cursor: pointer;
   transition: background .2s, color .2s, border-color .2s;
 }
+
+.contas-page .edit-button:focus-visible,
+.contas-page .delete-button:focus-visible,
+.contas-page .pagar-button:focus-visible { outline: 3px solid rgba(212, 175, 55, .45); outline-offset: 2px; }
 
 .contas-page .edit-button {
   margin-right: 6px;
@@ -443,10 +612,12 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 2000;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100vw;
+  height: 100vh;
   padding: 20px;
   background: rgba(11, 14, 18, .65);
   backdrop-filter: blur(4px);
@@ -495,10 +666,16 @@
 }
 
 .modal-actions {
+  position: sticky;
+  bottom: -1px;
+  z-index: 1;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 22px;
+  margin: 18px -2px -2px 0;
+  padding: 14px 2px 2px 0;
+  border-top: 1px solid var(--border);
+  background: #fff;
 }
 
 .modal-cancel-button {
@@ -521,11 +698,13 @@
 
 /* janela da conta */
 .conta-modal {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 520px;
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 28px;
+  max-width: 760px;
+  max-height: min(90vh, 900px);
+  overflow: hidden;
+  padding: 0 0 24px 20px;
   border-top: 4px solid var(--gold);
   border-radius: var(--radius);
   background: #fff;
@@ -534,11 +713,17 @@
 }
 
 .conta-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  margin: 0 -28px 18px;
+  padding: 24px 28px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
 }
 
 .conta-modal-header h2 {
@@ -555,8 +740,31 @@
 }
 
 .account-form {
+  display: block;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.account-form-grid {
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 14px;
+}
+
+.account-field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+
+.account-form .popover-filtro-opcao,
+.account-form .popover-filtro-opcao > span {
+  margin: 0;
+  color: #35404c;
+  font-size: .84rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .account-form label {
@@ -568,10 +776,12 @@
 }
 
 .account-form input,
-.account-form select {
+.account-form select,
+.account-form .account-field .popover-filtro-trigger {
   width: 100%;
+  height: 46px;
   min-height: 46px;
-  padding: 10px 14px;
+  padding: 0 14px;
   box-sizing: border-box;
   border: 1.5px solid #dde2ea;
   border-radius: 10px;
@@ -583,16 +793,26 @@
 }
 
 .account-form input:hover,
-.account-form select:hover {
+.account-form select:hover,
+.account-form .account-field .popover-filtro-trigger:hover {
   border-color: #cfd6df;
 }
 
 .account-form input:focus,
-.account-form select:focus {
+.account-form select:focus,
+.account-form .account-field .popover-filtro-trigger:focus-visible {
   background: #fff;
   border-color: var(--gold);
   box-shadow: 0 0 0 4px rgba(212, 175, 55, .2);
 }
+
+.account-field > label,
+.account-field > .popover-filtro-label {
+  min-height: 2.5em;
+  margin-top: 8px;
+  line-height: 1.25;
+}
+
 
 /* ===== Responsivo ===== */
 @media (max-width: 600px) {
@@ -604,6 +824,9 @@
     align-items: flex-start;
     flex-direction: column;
   }
+
+  .contas-header-acoes { width: 100%; justify-content: stretch; }
+  .contas-header-acoes button { flex: 1; }
 
   .contas-header h1 {
     font-size: 1.55rem;
@@ -620,8 +843,21 @@
   }
 
   .conta-modal {
-    padding: 20px;
+    padding: 0 20px 20px;
   }
+
+  .importacao-contas-modal { max-height: calc(100vh - 24px); padding: 0 16px 14px; }
+  .importacao-contas-modal .conta-modal-header { margin: 0 -16px 14px; padding: 18px 16px 14px; }
+  .importacao-instrucoes { align-items: flex-start; flex-wrap: wrap; }
+  .importacao-modelo-button { width: 100%; }
+  .importacao-upload-form { grid-template-columns: 1fr; }
+  .importacao-upload-form label { grid-column: auto; }
+  .importacao-upload-form .nova-conta-button { width: 100%; }
+  .importacao-resumo small { width: 100%; margin-left: 0; }
+
+  .conta-modal-header { margin: 0 -20px 14px; padding: 20px 20px 14px; }
+
+  .account-form-grid { grid-template-columns: 1fr; }
 
   .modal-actions {
     flex-direction: column-reverse;
