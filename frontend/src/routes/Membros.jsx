@@ -8,6 +8,7 @@ import ModalBase from '../components/ModalBase'
 import PopoverFiltro from '../components/PopoverFiltro'
 import { AnimatePresence } from 'motion/react'
 import { calcularIdade, formatarCPF, formatarData, formatarTelefone } from '../utils/formatacao'
+import ConfirmDialog from '../components/ConfirmDialog'
 
 function Membros() {
   const [membros, setMembros] = useState([])
@@ -15,6 +16,8 @@ function Membros() {
   const [membroEmEdicao, setMembroEmEdicao] = useState(null)
   const [carregando, setCarregando] = useState(false)
   const [salvando, setSalvando] = useState(false)
+  const [confirmacaoMembro, setConfirmacaoMembro] = useState(null)
+  const [confirmandoMembro, setConfirmandoMembro] = useState(false)
 
   // Estados dos filtros
   const [filtroNome, setFiltroNome] = useState('')
@@ -130,17 +133,22 @@ function Membros() {
 
   // 3. EXCLUIR MEMBRO (DELETE /membros/:id)
   async function excluirMembro(id) {
-    const confirmar = window.confirm('Deseja realmente excluir este membro?')
+    setConfirmacaoMembro({ id })
+  }
 
-    if (confirmar) {
-      try {
-        await api.delete(`/membros/${id}`)
-        alert('Membro excluído com sucesso!')
-        carregarMembros()
-      } catch (erro) {
-        console.error('Erro ao excluir membro:', erro)
-        alert('Erro ao tentar excluir o membro.')
-      }
+  async function confirmarExclusaoMembro() {
+    if (!confirmacaoMembro || confirmandoMembro) return
+    setConfirmandoMembro(true)
+    try {
+      await api.delete(`/membros/${confirmacaoMembro.id}`)
+      alert('Membro excluído com sucesso!')
+      setConfirmacaoMembro(null)
+      carregarMembros()
+    } catch (erro) {
+      console.error('Erro ao excluir membro:', erro)
+      alert('Erro ao tentar excluir o membro.')
+    } finally {
+      setConfirmandoMembro(false)
     }
   }
 
@@ -505,6 +513,7 @@ function Membros() {
         </ModalBase>
       )}
       </AnimatePresence>
+      <ConfirmDialog open={Boolean(confirmacaoMembro)} title="Excluir membro?" description="Deseja realmente excluir este membro? Esta ação não pode ser desfeita." confirmLabel="Excluir membro" variant="danger" loading={confirmandoMembro} onCancel={() => setConfirmacaoMembro(null)} onConfirm={confirmarExclusaoMembro} />
     </main>
   )
 }

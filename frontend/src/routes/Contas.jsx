@@ -10,6 +10,7 @@ import PopoverFiltro from '../components/PopoverFiltro'
 import { formatarData, formatarMoeda } from '../utils/formatacao'
 import NumeroAnimado from '../components/NumeroAnimado'
 import { AnimatePresence, motion } from 'motion/react'
+import ConfirmDialog from '../components/ConfirmDialog'
 
 const categoriasFiltro = ['Dízimo', 'Oferta', 'Transferencia', 'Desp. Administrativa', 'Energia', 'Limpeza', 'Água', 'Subsídio Pastoral']
 const metodosFiltro = ['Dinheiro', 'PIX', 'Débito', 'Crédito', 'Boleto']
@@ -38,6 +39,8 @@ function Contas() {
   const [contaEmEdicao, setContaEmEdicao] = useState(null)
   const [carregando, setCarregando] = useState(false)
   const [salvando, setSalvando] = useState(false)
+  const [confirmacao, setConfirmacao] = useState(null)
+  const [confirmando, setConfirmando] = useState(false)
   const [importacaoAberta, setImportacaoAberta] = useState(false)
   const [arquivoImportacao, setArquivoImportacao] = useState(null)
   const [importando, setImportando] = useState(false)
@@ -255,37 +258,35 @@ function Contas() {
 
   // EXCLUIR CONTA
   async function excluirConta(id) {
-    const confirmar = window.confirm('Deseja realmente excluir esta conta?')
-
-    if (confirmar) {
-      try {
-        await api.delete(`/contas/${id}`)
-        alert('Conta excluída com sucesso!')
-        carregarDadosIniciais()
-        if (recarregarSaldos) recarregarSaldos()
-      } catch (erro) {
-        console.error('Erro ao excluir conta:', erro)
-        alert('Erro ao tentar excluir a conta.')
-      }
-    }
+    setConfirmacao({ tipo: 'excluir', id })
   }
 
   async function pagarConta(id) {
-    const confirmar = window.confirm('Deseja realmente marcar esta conta como paga?')
+    setConfirmacao({ tipo: 'pagar', id })
+  }
 
-    if (confirmar) {
-      try {
-        await api.patch(`/contas/${id}/status`, {
+  async function executarConfirmacaoConta() {
+    if (!confirmacao || confirmando) return
+    setConfirmando(true)
+    try {
+      if (confirmacao.tipo === 'excluir') {
+        await api.delete(`/contas/${confirmacao.id}`)
+        alert('Conta excluída com sucesso!')
+      } else {
+        await api.patch(`/contas/${confirmacao.id}/status`, {
           status_conta: 'Pago',
           data_pgto: new Date().toISOString().split('T')[0]
         })
         alert('Conta paga com sucesso!')
-        carregarDadosIniciais()
-        if (recarregarSaldos) recarregarSaldos()
-      } catch (erro) {
-        console.error('Erro ao pagar conta:', erro)
-        alert('Erro ao tentar pagar a conta.')
       }
+      setConfirmacao(null)
+      carregarDadosIniciais()
+      if (recarregarSaldos) recarregarSaldos()
+    } catch (erro) {
+      console.error('Erro ao confirmar ação da conta:', erro)
+      alert(confirmacao.tipo === 'excluir' ? 'Erro ao tentar excluir a conta.' : 'Erro ao tentar pagar a conta.')
+    } finally {
+      setConfirmando(false)
     }
   }
 
@@ -761,6 +762,16 @@ function Contas() {
         </ModalBase>
       )}
       </AnimatePresence>
+      <ConfirmDialog
+        open={Boolean(confirmacao)}
+        title={confirmacao?.tipo === 'excluir' ? 'Excluir conta?' : 'Marcar conta como paga?'}
+        description={confirmacao?.tipo === 'excluir' ? 'Deseja realmente excluir esta conta? Esta ação não pode ser desfeita.' : 'Confirma que esta conta foi paga? O status e o saldo serão atualizados.'}
+        confirmLabel={confirmacao?.tipo === 'excluir' ? 'Excluir conta' : 'Confirmar pagamento'}
+        variant={confirmacao?.tipo === 'excluir' ? 'danger' : 'default'}
+        loading={confirmando}
+        onCancel={() => setConfirmacao(null)}
+        onConfirm={executarConfirmacaoConta}
+      />
     </main >
   )
 }

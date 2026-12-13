@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import NumeroAnimado from './NumeroAnimado'
 import { motion } from 'motion/react'
+import ConfirmDialog from './ConfirmDialog'
 
 import {
   Settings,
@@ -32,6 +33,8 @@ function LayoutFinanceiro() {
 
   // Lista de contas/transações vindas da API
   const [contas, setContas] = useState([])
+  const [confirmarLogout, setConfirmarLogout] = useState(false)
+  const [saindo, setSaindo] = useState(false)
 
   async function carregarSaldos() {
     try {
@@ -45,20 +48,14 @@ function LayoutFinanceiro() {
   }
 
   async function sairDaConta() {
-    const confirmar = window.confirm(
-      'Deseja realmente sair da sua conta?'
-    )
-
-    if (confirmar) {
-      try {
-        // Chama a rota de logout no backend para limpar o cookie HTTP-only
-        await api.post('/auth/logout')
-      } catch (erro) {
-        console.error('Erro ao terminar sessão:', erro)
-      } finally {
-        // Redireciona para o login independentemente de erro na API
-        navigate('/login', { replace: true })
-      }
+    if (saindo) return
+    setSaindo(true)
+    try {
+      await api.post('/auth/logout')
+    } catch (erro) {
+      console.error('Erro ao terminar sessão:', erro)
+    } finally {
+      navigate('/login', { replace: true })
     }
   }
 
@@ -153,7 +150,7 @@ function LayoutFinanceiro() {
             title="Sair da conta"
             aria-label="Sair da conta"
             className="finance-logout finance-logout-button"
-            onClick={sairDaConta}
+            onClick={() => setConfirmarLogout(true)}
           >
             <LogOut size={20} />
           </button>
@@ -209,7 +206,7 @@ function LayoutFinanceiro() {
             <NavLink to="/configuracoes" aria-label="Configurações" title="Configurações">
               <Settings size={19} />
             </NavLink>
-            <button type="button" onClick={sairDaConta} aria-label="Sair da conta" title="Sair">
+            <button type="button" onClick={() => setConfirmarLogout(true)} aria-label="Sair da conta" title="Sair">
               <LogOut size={19} />
             </button>
           </nav>
@@ -231,6 +228,7 @@ function LayoutFinanceiro() {
 
       </main>
 
+      <ConfirmDialog open={confirmarLogout} title="Sair da conta?" description="Deseja realmente encerrar sua sessão?" confirmLabel="Sair" variant="danger" loading={saindo} onCancel={() => setConfirmarLogout(false)} onConfirm={sairDaConta} />
     </div>
   )
 }
