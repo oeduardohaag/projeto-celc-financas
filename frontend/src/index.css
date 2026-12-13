@@ -67,6 +67,103 @@ textarea {
   color: var(--text);
 }
 
+/* Controles nativos com a identidade do CELC, preservando teclado e semântica. */
+select:not([multiple]) {
+  min-height: 42px;
+  padding-right: 2.5rem !important;
+  border-radius: 5px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%236b7684' d='m5.3 7.2 4.7 4.7 4.7-4.7 1.4 1.4-6.1 6.1-6.1-6.1z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 15px 15px !important;
+  cursor: pointer;
+}
+
+select:not([multiple]):hover:not(:disabled) {
+  border-color: #c8ad55;
+}
+
+select:not([multiple]):focus-visible {
+  border-color: #a8861f;
+  outline: 3px solid rgba(212, 175, 55, .24);
+  outline-offset: 1px;
+}
+
+select:not([multiple]):disabled {
+  opacity: .62;
+  cursor: not-allowed;
+}
+
+option {
+  background: #fff;
+  color: #202936;
+}
+
+option:checked {
+  background: #fbf4d9;
+  color: #3a3013;
+}
+
+/* Scrollbars discretas, com contraste para superfícies claras e escuras. */
+* {
+  scrollbar-width:auto;
+  scrollbar-color: #b6a15b #eef0f3;
+}
+
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+*::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: #eef0f3;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid #eef0f3;
+  border-radius: 999px;
+  background: #b6a15b;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #8f741e;
+}
+
+*::-webkit-scrollbar-corner {
+  background: #eef0f3;
+}
+
+/* Evita mudança de largura quando áreas internas passam a rolar. */
+.finance-content,
+.finance-sidebar,
+.conta-modal,
+.membro-modal,
+.account-form,
+.membro-form,
+.exportacao-form,
+.exportacao-opcoes-filtro {
+  scrollbar-gutter: stable;
+}
+
+.finance-sidebar {
+  scrollbar-color: #596474 #151b23;
+}
+
+.finance-sidebar::-webkit-scrollbar-track {
+  background: #151b23;
+}
+
+.finance-sidebar::-webkit-scrollbar-thumb {
+  border-color: #151b23;
+  background: #596474;
+}
+
+.finance-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #d4af37;
+}
+
 img {
   display: block;
   max-width: 100%;
@@ -95,6 +192,28 @@ p {
 :focus-visible {
   outline: 2px solid #d4af37;
   outline-offset: 2px;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spinnerRotacao .7s linear infinite;
+}
+
+.loading-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+@keyframes spinnerRotacao {
+  to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
