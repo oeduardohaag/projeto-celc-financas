@@ -131,6 +131,23 @@
     margin-top: 6px;
 }
 
+.confirm-actions .confirm-feedback-close {
+    border-color: #15803d;
+    background: #15803d;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(21, 128, 61, .2);
+}
+
+.confirm-actions .confirm-feedback-close:hover:not(:disabled) {
+    border-color: #166534;
+    background: #166534;
+    box-shadow: 0 6px 16px rgba(21, 128, 61, .26);
+}
+
+.confirm-actions .confirm-feedback-close:focus-visible {
+    outline-color: rgba(21, 128, 61, .38);
+}
+
 .confirm-actions button:focus-visible {
     outline: 3px solid rgba(212, 175, 55, .4);
     outline-offset: 2px;
