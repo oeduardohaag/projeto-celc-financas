@@ -226,6 +226,9 @@ p {
 }
 
 @media (max-width: 768px) {
+  .modal-motion-panel { display: flex; width: min(100%, 1080px); max-height: 100%; flex-direction: column; align-items: center; justify-content: center; }
+  .modal-motion-panel > :not(.modal-drag-handle) { width: 100%; }
+  .modal-drag-handle { display: none; }
 
   .modal-overlay,
   .exportacao-overlay {
@@ -252,6 +255,11 @@ p {
     border-radius: 20px 20px 0 0 !important;
     overscroll-behavior: contain;
   }
+
+  .modal-motion-panel { width: 100%; max-width: none; max-height: 100%; align-items: stretch; justify-content: flex-end; padding-top: 10px; }
+  .modal-drag-handle { position: absolute; z-index: 5; top: 7px; left: 50%; display: flex; width: 56px; height: 22px; align-items: center; justify-content: center; transform: translateX(-50%); touch-action: none; cursor: grab; }
+  .modal-drag-handle:active { cursor: grabbing; }
+  .modal-drag-handle span { width: 38px; height: 4px; border-radius: 99px; background: #c5cbd3; }
 
   .accounts-table-wrapper,
   .accounts-table-wrapper,

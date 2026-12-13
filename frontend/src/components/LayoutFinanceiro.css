@@ -509,7 +509,6 @@
     border-radius: 50%;
     background: var(--fin-gold-gradient);
     box-shadow: 0 3px 9px rgba(168, 134, 31, .25);
-    animation: bottomNavCircle .22s ease-out both;
   }
 
   .finance-bottom-link.active {

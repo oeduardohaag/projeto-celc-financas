@@ -9,6 +9,7 @@ import ModalBase from '../components/ModalBase'
 import PopoverFiltro from '../components/PopoverFiltro'
 import { formatarData, formatarMoeda } from '../utils/formatacao'
 import NumeroAnimado from '../components/NumeroAnimado'
+import { AnimatePresence, motion } from 'motion/react'
 
 const categoriasFiltro = ['Dízimo', 'Oferta', 'Transferencia', 'Desp. Administrativa', 'Energia', 'Limpeza', 'Água', 'Subsídio Pastoral']
 const metodosFiltro = ['Dinheiro', 'PIX', 'Débito', 'Crédito', 'Boleto']
@@ -527,6 +528,7 @@ function Contas() {
         </div>
       </section >
 
+      <AnimatePresence>
       {importacaoAberta && (
         <ModalBase className="modal-overlay importacao-contas-overlay" onClose={() => { if (!importando) setImportacaoAberta(false) }}>
           <section className="importacao-contas-modal" role="dialog" aria-modal="true" aria-labelledby="importacao-contas-titulo">
@@ -574,7 +576,7 @@ function Contas() {
               {erroImportacao && <p className="importacao-erro-geral" role="alert">{erroImportacao}</p>}
 
               {resultadoImportacao && (
-                <section className="importacao-resultado" aria-live="polite">
+                <motion.section className="importacao-resultado" aria-live="polite" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 5 }} transition={{ duration: .2 }}>
                   <div className="importacao-resumo">
                     <strong>{resultadoImportacao.importadasCount} importada(s)</strong>
                     <span>{resultadoImportacao.errosCount} linha(s) com erro</span>
@@ -613,7 +615,7 @@ function Contas() {
                       </div>
                     </div>
                   )}
-                </section>
+                </motion.section>
               )}
             </div>
 
@@ -623,7 +625,9 @@ function Contas() {
           </section>
         </ModalBase>
       )}
+      </AnimatePresence>
 
+      <AnimatePresence>
       {modalAberto && (
         <ModalBase className="modal-overlay" onClose={fecharModalConta}>
           <section
@@ -754,6 +758,7 @@ function Contas() {
           </section>
         </ModalBase>
       )}
+      </AnimatePresence>
     </main >
   )
 }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import NumeroAnimado from './NumeroAnimado'
+import { motion } from 'motion/react'
 
 import {
   Settings,
@@ -13,6 +14,8 @@ import {
 } from 'lucide-react'
 
 import './LayoutFinanceiro.css'
+
+const MotionNavLink = motion.create(NavLink)
 
 // Formata os valores para Real
 function formatarReais(valor) {
@@ -162,15 +165,18 @@ function LayoutFinanceiro() {
 
       <nav className="finance-bottom-nav" aria-label="Navegação principal">
         {linksPrincipais.map(({ to, texto, Icone }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'finance-bottom-link active' : 'finance-bottom-link'}>
+          <MotionNavLink key={to} to={to} className={({ isActive }) => isActive ? 'finance-bottom-link active' : 'finance-bottom-link'}>
             {({ isActive }) => <>
               <span className="finance-bottom-icon-wrap">
-                {isActive && <span className="finance-bottom-indicator" aria-hidden="true" />}
+                {isActive && <motion.span className="finance-bottom-indicator" layoutId="finance-bottom-active-indicator" aria-hidden="true" transition={{ type: 'spring', stiffness: 420, damping: 36, mass: .7 }} />}
                 <Icone size={21} strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
               </span>
               <span className="finance-bottom-label">{texto}</span>
             </>}
-          </NavLink>
+            whileTap={{ scale: .94 }}
+            transition={{ duration: .16 }}
+            as={motion.div}
+          </MotionNavLink>
         ))}
       </nav>
 

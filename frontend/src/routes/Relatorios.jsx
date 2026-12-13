@@ -8,6 +8,7 @@ import { useExportacaoRelatorio } from '../hooks/useExportacaoRelatorio'
 import { formatarMoeda } from '../utils/formatacao'
 import PopoverFiltro from '../components/PopoverFiltro'
 import NumeroAnimado from '../components/NumeroAnimado'
+import { AnimatePresence } from 'motion/react'
 
 const opcoesExportacao = [
   { id: 'resumo', nome: 'Resumo financeiro geral' },
@@ -297,6 +298,7 @@ function Relatorios() {
         </div>
       </section>
 
+      <AnimatePresence>
       {modalExportacao && (
         <ModalBase className="exportacao-overlay" onClose={() => setModalExportacao(false)}>
           <section className="exportacao-modal" role="dialog" aria-modal="true" aria-labelledby="exportacao-titulo">
@@ -374,6 +376,7 @@ function Relatorios() {
           </section>
         </ModalBase>
       )}
+      </AnimatePresence>
 
       <section className="relatorios-section">
 

@@ -6,6 +6,7 @@ import { usePaginacao } from '../hooks/usePaginacao'
 import Paginacao from '../components/Paginacao'
 import ModalBase from '../components/ModalBase'
 import PopoverFiltro from '../components/PopoverFiltro'
+import { AnimatePresence } from 'motion/react'
 import { calcularIdade, formatarCPF, formatarData, formatarTelefone } from '../utils/formatacao'
 
 function Membros() {
@@ -391,6 +392,7 @@ function Membros() {
         </div>
       </section>
 
+      <AnimatePresence>
       {modalAberto && (
         <ModalBase className="modal-overlay" onClose={() => { if (!salvando) setModalAberto(false) }}>
           <section
@@ -502,6 +504,7 @@ function Membros() {
           </section>
         </ModalBase>
       )}
+      </AnimatePresence>
     </main>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { motion, useDragControls } from 'motion/react'
 
 const seletorFocaveis = [
   'a[href]', 'button:not([disabled])', 'input:not([disabled])',
@@ -9,6 +10,8 @@ const seletorFocaveis = [
 export default function ModalBase({ children, className, onClose, fecharNoBackdrop = false }) {
   const overlayRef = useRef(null)
   const onCloseRef = useRef(onClose)
+  const dragControls = useDragControls()
+  const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches
 
   useEffect(() => {
     onCloseRef.current = onClose
@@ -58,15 +61,40 @@ export default function ModalBase({ children, className, onClose, fecharNoBackdr
   }, [])
 
   return createPortal(
-    <div
+    <motion.div
       ref={overlayRef}
       className={className}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: .2, ease: 'easeOut' }}
       onMouseDown={(evento) => {
         if (fecharNoBackdrop && evento.target === evento.currentTarget) onCloseRef.current?.()
       }}
     >
-      {children}
-    </div>,
+      <motion.div
+        className="modal-motion-panel"
+        initial={{ opacity: 0, y: mobile ? 80 : 0, scale: mobile ? 1 : .96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: mobile ? 100 : 0, scale: mobile ? 1 : .96 }}
+        transition={{ duration: .22, ease: [0.22, 1, 0.36, 1] }}
+        drag={mobile ? 'y' : false}
+        dragListener={false}
+        dragControls={dragControls}
+        dragConstraints={{ top: 0 }}
+        dragElastic={{ top: 0, bottom: .25 }}
+        onDragEnd={(_, info) => {
+          if (mobile && (info.offset.y > 110 || info.velocity.y > 650)) onCloseRef.current?.()
+        }}
+      >
+        <motion.div
+          className="modal-drag-handle"
+          aria-hidden="true"
+          onPointerDown={(evento) => dragControls.start(evento)}
+        ><span /></motion.div>
+        {children}
+      </motion.div>
+    </motion.div>,
     document.body,
   )
 }
