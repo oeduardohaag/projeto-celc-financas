@@ -146,13 +146,13 @@
     font: inherit;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(21, 128, 61, .2);
+    box-shadow: none;
 }
 
 .confirm-feedback .confirm-feedback-close:hover:not(:disabled) {
     border-color: #166534;
     background: #166534;
-    box-shadow: 0 6px 16px rgba(21, 128, 61, .26);
+    box-shadow: none;
 }
 
 .confirm-feedback .confirm-feedback-close:focus-visible {
