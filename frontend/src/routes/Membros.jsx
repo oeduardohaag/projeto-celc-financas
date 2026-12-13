@@ -18,6 +18,7 @@ function Membros() {
   const [salvando, setSalvando] = useState(false)
   const [confirmacaoMembro, setConfirmacaoMembro] = useState(null)
   const [confirmandoMembro, setConfirmandoMembro] = useState(false)
+  const [feedbackMembro, setFeedbackMembro] = useState(null)
 
   // Estados dos filtros
   const [filtroNome, setFiltroNome] = useState('')
@@ -48,7 +49,7 @@ function Membros() {
       setMembros(dadosRecebidos)
     } catch (erro) {
       console.error('Erro ao carregar membros:', erro)
-      alert('Não foi possível carregar a lista de membros.')
+      setFeedbackMembro({ tipo: 'error', title: 'Erro ao carregar membros', message: 'Não foi possível carregar a lista de membros.' })
       setMembros([])
     } finally {
       setCarregando(false)
@@ -92,12 +93,12 @@ function Membros() {
     if (salvando) return
 
     if (!nome.trim() || !cpf.trim() || !telefone.trim() || !dataNascimento) {
-      alert('Preencha todos os campos obrigatórios.')
+      setFeedbackMembro({ tipo: 'warning', title: 'Campos obrigatórios', message: 'Preencha todos os campos obrigatórios.' })
       return
     }
 
     if (cpf.length !== 11) {
-      alert('O CPF deve ter exatamente 11 dígitos.')
+      setFeedbackMembro({ tipo: 'warning', title: 'CPF inválido', message: 'O CPF deve ter exatamente 11 dígitos.' })
       return
     }
 
@@ -115,17 +116,17 @@ function Membros() {
     try {
       if (membroEmEdicao) {
         await api.put(`/membros/${membroEmEdicao.id || membroEmEdicao.membro_id}`, dadosPayload)
-        alert('Membro atualizado com sucesso!')
+        setFeedbackMembro({ tipo: 'success', title: 'Membro atualizado', message: 'As alterações foram salvas com sucesso.' })
       } else {
         await api.post('/membros', dadosPayload)
-        alert('Membro cadastrado com sucesso!')
+        setFeedbackMembro({ tipo: 'success', title: 'Membro cadastrado', message: 'O membro foi cadastrado com sucesso.' })
       }
 
       setModalAberto(false)
       carregarMembros()
     } catch (erro) {
       console.error('Erro ao salvar membro:', erro)
-      alert(erro.response?.data?.erro || 'Erro ao processar a operação.')
+      setFeedbackMembro({ tipo: 'error', title: 'Não foi possível salvar', message: erro.response?.data?.erro || 'Erro ao processar a operação.' })
     } finally {
       setSalvando(false)
     }
@@ -141,12 +142,12 @@ function Membros() {
     setConfirmandoMembro(true)
     try {
       await api.delete(`/membros/${confirmacaoMembro.id}`)
-      alert('Membro excluído com sucesso!')
+      setFeedbackMembro({ tipo: 'success', title: 'Membro excluído', message: 'O membro foi excluído com sucesso.' })
       setConfirmacaoMembro(null)
       carregarMembros()
     } catch (erro) {
       console.error('Erro ao excluir membro:', erro)
-      alert('Erro ao tentar excluir o membro.')
+      setFeedbackMembro({ tipo: 'error', title: 'Não foi possível excluir', message: 'Erro ao tentar excluir o membro.' })
     } finally {
       setConfirmandoMembro(false)
     }
@@ -513,7 +514,7 @@ function Membros() {
         </ModalBase>
       )}
       </AnimatePresence>
-      <ConfirmDialog open={Boolean(confirmacaoMembro)} title="Excluir membro?" description="Deseja realmente excluir este membro? Esta ação não pode ser desfeita." confirmLabel="Excluir membro" variant="danger" loading={confirmandoMembro} onCancel={() => setConfirmacaoMembro(null)} onConfirm={confirmarExclusaoMembro} />
+      <ConfirmDialog open={Boolean(confirmacaoMembro || feedbackMembro)} feedback={feedbackMembro} title="Excluir membro?" description="Deseja realmente excluir este membro? Esta ação não pode ser desfeita." confirmLabel="Excluir membro" variant="danger" loading={confirmandoMembro} onCancel={() => { setConfirmacaoMembro(null); setFeedbackMembro(null) }} onConfirm={() => { setFeedbackMembro(null); confirmarExclusaoMembro() }} />
     </main>
   )
 }

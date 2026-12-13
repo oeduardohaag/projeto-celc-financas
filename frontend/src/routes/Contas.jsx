@@ -41,6 +41,7 @@ function Contas() {
   const [salvando, setSalvando] = useState(false)
   const [confirmacao, setConfirmacao] = useState(null)
   const [confirmando, setConfirmando] = useState(false)
+  const [feedbackDialogo, setFeedbackDialogo] = useState(null)
   const [importacaoAberta, setImportacaoAberta] = useState(false)
   const [arquivoImportacao, setArquivoImportacao] = useState(null)
   const [importando, setImportando] = useState(false)
@@ -191,18 +192,18 @@ function Contas() {
     if (salvando) return
 
     if (!nomeConta.trim() || !valor || !dataVencimento) {
-      alert('Preencha os campos obrigatórios: Nome, Valor e Data de Vencimento.')
+      setFeedbackDialogo({ tipo: 'warning', title: 'Campos obrigatórios', message: 'Preencha Nome, Valor e Data de Vencimento.' })
       return
     }
 
     if (!metodoPgto) {
-      alert('Selecione a forma de pagamento.')
+      setFeedbackDialogo({ tipo: 'warning', title: 'Forma de pagamento', message: 'Selecione a forma de pagamento.' })
       return
     }
 
     const valorNumerico = Number(valor)
     if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
-      alert('O valor deve ser maior que zero.')
+      setFeedbackDialogo({ tipo: 'warning', title: 'Valor inválido', message: 'O valor deve ser maior que zero.' })
       return
     }
 
@@ -235,10 +236,10 @@ function Contas() {
               : item),
           }))
         }
-        alert('Conta atualizada com sucesso!')
+        setFeedbackDialogo({ tipo: 'success', title: 'Conta atualizada', message: 'As alterações foram salvas com sucesso.' })
       } else {
         await api.post('/contas', dadosPayload)
-        alert('Conta cadastrada com sucesso!')
+        setFeedbackDialogo({ tipo: 'success', title: 'Conta cadastrada', message: 'A conta foi cadastrada com sucesso.' })
       }
 
       setModalAberto(false)
@@ -250,7 +251,7 @@ function Contas() {
       if (recarregarSaldos) recarregarSaldos()
     } catch (erro) {
       console.error('Erro ao salvar conta:', erro)
-      alert(erro.response?.data?.erro || 'Erro ao processar a operação.')
+      setFeedbackDialogo({ tipo: 'error', title: 'Não foi possível salvar', message: erro.response?.data?.erro || 'Erro ao processar a operação.' })
     } finally {
       setSalvando(false)
     }
@@ -271,20 +272,20 @@ function Contas() {
     try {
       if (confirmacao.tipo === 'excluir') {
         await api.delete(`/contas/${confirmacao.id}`)
-        alert('Conta excluída com sucesso!')
+        setFeedbackDialogo({ tipo: 'success', title: 'Conta excluída', message: 'A conta foi excluída com sucesso.' })
       } else {
         await api.patch(`/contas/${confirmacao.id}/status`, {
           status_conta: 'Pago',
           data_pgto: new Date().toISOString().split('T')[0]
         })
-        alert('Conta paga com sucesso!')
+        setFeedbackDialogo({ tipo: 'success', title: 'Pagamento confirmado', message: 'A conta foi marcada como paga.' })
       }
       setConfirmacao(null)
       carregarDadosIniciais()
       if (recarregarSaldos) recarregarSaldos()
     } catch (erro) {
       console.error('Erro ao confirmar ação da conta:', erro)
-      alert(confirmacao.tipo === 'excluir' ? 'Erro ao tentar excluir a conta.' : 'Erro ao tentar pagar a conta.')
+      setFeedbackDialogo({ tipo: 'error', title: 'Ação não concluída', message: confirmacao.tipo === 'excluir' ? 'Erro ao tentar excluir a conta.' : 'Erro ao tentar pagar a conta.' })
     } finally {
       setConfirmando(false)
     }
@@ -763,14 +764,15 @@ function Contas() {
       )}
       </AnimatePresence>
       <ConfirmDialog
-        open={Boolean(confirmacao)}
+        open={Boolean(confirmacao || feedbackDialogo)}
+        feedback={feedbackDialogo}
         title={confirmacao?.tipo === 'excluir' ? 'Excluir conta?' : 'Marcar conta como paga?'}
         description={confirmacao?.tipo === 'excluir' ? 'Deseja realmente excluir esta conta? Esta ação não pode ser desfeita.' : 'Confirma que esta conta foi paga? O status e o saldo serão atualizados.'}
         confirmLabel={confirmacao?.tipo === 'excluir' ? 'Excluir conta' : 'Confirmar pagamento'}
         variant={confirmacao?.tipo === 'excluir' ? 'danger' : 'default'}
         loading={confirmando}
-        onCancel={() => setConfirmacao(null)}
-        onConfirm={executarConfirmacaoConta}
+        onCancel={() => { setConfirmacao(null); setFeedbackDialogo(null) }}
+        onConfirm={() => { setFeedbackDialogo(null); executarConfirmacaoConta() }}
       />
     </main >
   )
