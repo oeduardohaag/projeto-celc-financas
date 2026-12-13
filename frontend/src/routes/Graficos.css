@@ -94,7 +94,8 @@
   min-width: 150px;
 }
 
-.graficos-campo label {
+.graficos-campo > label,
+.graficos-campo > .popover-filtro-label {
   margin-bottom: 6px;
   color: var(--ink);
   font-size: .72rem;
@@ -104,6 +105,7 @@
 }
 
 .graficos-campo select,
+.graficos-campo .popover-filtro-trigger,
 .graficos-campo input {
   height: 42px;
   padding: 0 12px;
@@ -118,11 +120,13 @@
 }
 
 .graficos-campo select:hover,
+.graficos-campo .popover-filtro-trigger:hover,
 .graficos-campo input:hover {
   border-color: var(--gold-light);
 }
 
 .graficos-campo select:focus,
+.graficos-campo .popover-filtro-trigger:focus-visible,
 .graficos-campo input:focus {
   border-color: var(--gold);
   box-shadow: 0 0 0 4px rgba(212, 175, 55, .2);
@@ -137,6 +141,13 @@
   margin-top: 20px;
 }
 
+.charts-distribuicao {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  min-width: 0;
+}
+
 .chart-card {
   position: relative;
   overflow: hidden;
@@ -147,7 +158,7 @@
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
-  transition: box-shadow .25s, transform .25s, border-color .25s;
+  transition: box-shadow .2s, border-color .2s;
 }
 
 .chart-card::before {
@@ -159,9 +170,37 @@
 }
 
 .chart-card:hover {
-  transform: translateY(-3px);
   border-color: #ecd98a;
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .08);
+}
+
+.chart-card-pizza {
+  min-height: 0;
+  padding: 24px 22px 18px;
+}
+
+.chart-card-pizza .chart-container {
+  height: 350px;
+}
+
+.chart-card-pizza::before {
+  background: var(--classificacao-color, var(--gold-gradient));
+}
+
+.chart-classificacao {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--classificacao-color) 24%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--classificacao-color) 9%, white);
+  color: var(--classificacao-color);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
 
 .chart-heading {
@@ -274,6 +313,11 @@
     padding: 22px 14px 16px;
   }
 
+  .charts-distribuicao {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
   .toggle-meta-button {
     width: 100%;
     justify-content: center;
@@ -281,5 +325,15 @@
 
   .chart-container {
     height: 330px;
+  }
+
+  .chart-card-pizza .chart-container {
+    height: 300px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1000px) {
+  .charts-distribuicao {
+    grid-template-columns: 1fr;
   }
 }

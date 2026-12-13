@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useDadosGraficos } from '../hooks/useDadosGraficos'
+import { formatarMoeda } from '../utils/formatacao'
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -14,23 +15,8 @@ import {
   Cell,
 } from 'recharts'
 import { Eye, EyeOff } from 'lucide-react'
-import api from '../services/api'
 import './Graficos.css'
-
-const meses = [
-  { valor: '01', nome: 'Jan' },
-  { valor: '02', nome: 'Fev' },
-  { valor: '03', nome: 'Mar' },
-  { valor: '04', nome: 'Abr' },
-  { valor: '05', nome: 'Mai' },
-  { valor: '06', nome: 'Jun' },
-  { valor: '07', nome: 'Jul' },
-  { valor: '08', nome: 'Ago' },
-  { valor: '09', nome: 'Set' },
-  { valor: '10', nome: 'Out' },
-  { valor: '11', nome: 'Nov' },
-  { valor: '12', nome: 'Dez' },
-]
+import PopoverFiltro from '../components/PopoverFiltro'
 
 const cores = [
   '#D4AF37',
@@ -43,115 +29,11 @@ const cores = [
   '#b91c1c',
 ]
 
-function formatarReais(valor) {
-  return Number(valor).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  })
-}
-
 function Graficos() {
-  const [contas, setContas] = useState([])
-  const [carregando, setCarregando] = useState(false)
-
-  const anoAtual = String(new Date().getFullYear())
-  const [anoSelecionado, setAnoSelecionado] = useState(anoAtual)
-  const [origemSelecionada, setOrigemSelecionada] = useState('todas')
-  const [metaArrecadacao, setMetaArrecadacao] = useState(5000)
-  const [mostrarMeta, setMostrarMeta] = useState(true)
-
-  async function carregarDados() {
-    setCarregando(true)
-    try {
-      const [respostaContas, respostaConfig] = await Promise.all([
-        api.get('/contas'),
-        api.get('contas/configuracoes'),
-      ])
-
-      const dadosContas = Array.isArray(respostaContas.data)
-        ? respostaContas.data
-        : (respostaContas.data.contas || respostaContas.data.dados || [])
-
-      setContas(dadosContas)
-      setMetaArrecadacao(Number(respostaConfig.data?.dados?.meta_arrecadacao) || 0)
-    } catch (erro) {
-      console.error('Erro ao carregar dados dos gráficos:', erro)
-    } finally {
-      setCarregando(false)
-    }
-  }
-
-  useEffect(() => {
-    carregarDados()
-  }, [])
-
-  const anosDisponiveis = useMemo(() => {
-    const anos = new Set([anoAtual])
-    contas.forEach((c) => {
-      const dataRef = c.data_vencimento || c.data_pgto
-      if (dataRef) {
-        const ano = String(dataRef).split('T')[0].split('-')[0]
-        if (ano) anos.add(ano)
-      }
-    })
-    return [...anos].sort((a, b) => b.localeCompare(a))
-  }, [contas, anoAtual])
-
-  // Filtra as contas pelo ano e origem selecionados
-  const contasFiltradas = useMemo(() => {
-    return contas.filter((conta) => {
-      if (origemSelecionada !== 'todas' && conta.origem !== origemSelecionada) {
-        return false
-      }
-      const dataRef = conta.data_vencimento || conta.data_pgto
-      if (!dataRef) return false
-      const anoConta = String(dataRef).split('T')[0].split('-')[0]
-      return anoConta === anoSelecionado
-    })
-  }, [contas, anoSelecionado, origemSelecionada])
-
-  // Dados mensais: Receitas x Despesas + Linha de Meta
-  const dadosMensais = useMemo(() => {
-    const valorMeta = Number(metaArrecadacao) || 0
-
-    return meses.map((mes) => {
-      const contasDoMes = contasFiltradas.filter((item) => {
-        const dataRef = item.data_vencimento || item.data_pgto || ''
-        return dataRef && String(dataRef).split('T')[0].split('-')[1] === mes.valor
-      })
-
-      const receitas = contasDoMes
-        .filter((item) => item.classificacao === 'Receita')
-        .reduce((total, item) => total + (Number(item.valor) || 0), 0)
-
-      const despesas = contasDoMes
-        .filter((item) => item.classificacao === 'Despesa')
-        .reduce((total, item) => total + (Number(item.valor) || 0), 0)
-
-      return {
-        mes: mes.nome,
-        receitas,
-        despesas,
-        meta: valorMeta,
-      }
-    })
-  }, [contasFiltradas, metaArrecadacao])
-
-  // Distribuição das receitas por categoria
-  const dadosDistribuicao = useMemo(() => {
-    const receitas = contasFiltradas.filter((item) => item.classificacao === 'Receita')
-    const mapaCategorias = new Map()
-
-    receitas.forEach((item) => {
-      const categoria = item.categoria || 'Outros'
-      const valor = Number(item.valor) || 0
-      mapaCategorias.set(categoria, (mapaCategorias.get(categoria) || 0) + valor)
-    })
-
-    return Array.from(mapaCategorias.entries())
-      .map(([nome, valor]) => ({ nome, valor }))
-      .sort((a, b) => b.valor - a.valor)
-  }, [contasFiltradas])
+  const {
+    carregando, anoSelecionado, setAnoSelecionado, origemSelecionada, setOrigemSelecionada,
+    mostrarMeta, setMostrarMeta, anosDisponiveis, dadosMensais, dadosDistribuicao, dadosDistribuicaoDespesas,
+  } = useDadosGraficos()
 
   return (
     <main className="graficos-page">
@@ -163,33 +45,13 @@ function Graficos() {
         </div>
 
         <div className="graficos-filtros">
-          <div className="graficos-campo">
-            <label htmlFor="filtro-ano-grafico">Ano</label>
-            <select
-              id="filtro-ano-grafico"
-              value={anoSelecionado}
-              onChange={(e) => setAnoSelecionado(e.target.value)}
-            >
-              {anosDisponiveis.map((ano) => (
-                <option key={ano} value={ano}>
-                  {ano}
-                </option>
-              ))}
-            </select>
-          </div>
+          <PopoverFiltro className="graficos-campo" id="filtro-ano-grafico" label="Ano" value={anoSelecionado} onChange={(e) => setAnoSelecionado(e.target.value)} options={anosDisponiveis.map((ano) => ({ value: ano, label: ano }))} />
 
-          <div className="graficos-campo">
-            <label htmlFor="filtro-origem-grafico">Origem</label>
-            <select
-              id="filtro-origem-grafico"
-              value={origemSelecionada}
-              onChange={(e) => setOrigemSelecionada(e.target.value)}
-            >
-              <option value="todas">Todas as origens</option>
-              <option value="Criciúma">Criciúma</option>
-              <option value="Araranguá">Araranguá</option>
-            </select>
-          </div>
+          <PopoverFiltro className="graficos-campo" id="filtro-origem-grafico" label="Origem" value={origemSelecionada} onChange={(e) => setOrigemSelecionada(e.target.value)} options={[
+            { value: 'todas', label: 'Todas as origens' },
+            { value: 'Criciúma', label: 'Criciúma' },
+            { value: 'Araranguá', label: 'Araranguá' },
+          ]} />
 
         </div>
       </header>
@@ -214,7 +76,7 @@ function Graficos() {
 
           <div className="chart-container">
             {carregando ? (
-              <div className="chart-vazio">Carregando dados do gráfico...</div>
+              <div className="chart-vazio"><span className="loading-inline"><span className="loading-spinner" aria-hidden="true" />Carregando dados do gráfico...</span></div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart
@@ -235,7 +97,7 @@ function Graficos() {
                     }
                   />
 
-                  <Tooltip formatter={(valor) => formatarReais(valor)} />
+                  <Tooltip formatter={(valor) => formatarMoeda(valor)} />
                   <Legend />
 
                   <Bar
@@ -271,50 +133,50 @@ function Graficos() {
           </div>
         </article>
 
-        <article className="chart-card">
-          <div className="chart-heading">
-            <h2>Distribuição de Receitas ({anoSelecionado})</h2>
-            <p>Proporção das entradas agrupadas por categoria.</p>
-          </div>
-
-          <div className="chart-container">
-            {carregando ? (
-              <div className="chart-vazio">Carregando dados do gráfico...</div>
-            ) : dadosDistribuicao.length === 0 ? (
-              <div className="chart-vazio">
-                Nenhuma receita registrada.
+        <section className="charts-distribuicao" aria-label="Distribuição por classificação">
+          {[
+            { classificacao: 'Receitas', descricao: 'Proporção das entradas agrupadas por categoria.', dados: dadosDistribuicao, vazio: 'Nenhuma receita registrada.', cor: '#16a34a' },
+            { classificacao: 'Despesas', descricao: 'Proporção das saídas agrupadas por categoria.', dados: dadosDistribuicaoDespesas, vazio: 'Nenhuma despesa registrada.', cor: '#9b1a1a' },
+          ].map(({ classificacao, descricao, dados, vazio, cor }) => (
+            <article className={`chart-card chart-card-pizza chart-card-${classificacao.toLowerCase()}`} key={classificacao}>
+              <div className="chart-heading">
+                <span className="chart-classificacao" style={{ '--classificacao-color': cor }}>{classificacao}</span>
+                <h2>Distribuição de {classificacao} ({anoSelecionado})</h2>
+                <p>{descricao}</p>
               </div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={dadosDistribuicao}
-                    dataKey="valor"
-                    nameKey="nome"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={95}
-                    outerRadius={155}
-                    paddingAngle={3}
-                    label={({ nome, percent }) =>
-                      `${nome} (${(percent * 100).toFixed(0)}%)`
-                    }
-                  >
-                    {dadosDistribuicao.map((item, indice) => (
-                      <Cell
-                        key={item.nome}
-                        fill={cores[indice % cores.length]}
-                      />
-                    ))}
-                  </Pie>
 
-                  <Tooltip formatter={(valor) => formatarReais(valor)} />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </article>
+              <div className="chart-container">
+                {carregando ? (
+                  <div className="chart-vazio"><span className="loading-inline"><span className="loading-spinner" aria-hidden="true" />Carregando dados do gráfico...</span></div>
+                ) : dados.length === 0 ? (
+                  <div className="chart-vazio">{vazio}</div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={dados}
+                        dataKey="valor"
+                        nameKey="nome"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={72}
+                        outerRadius={122}
+                        paddingAngle={3}
+                        label={({ nome, percent }) => `${nome} (${(percent * 100).toFixed(0)}%)`}
+                      >
+                        {dados.map((item, indice) => (
+                          <Cell key={item.nome} fill={cores[indice % cores.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(valor) => formatarMoeda(valor)} />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+            </article>
+          ))}
+        </section>
       </section>
     </main>
   )
