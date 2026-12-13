@@ -15,14 +15,20 @@ function Login({ onEntrar }) {
     e.preventDefault();
     setErro('');
     setCarregando(true);
+    const inicioCarregamento = Date.now();
 
     try {
       await api.post('/auth/login', { login, senha, lembrarDeMim });
+
+      const tempoRestante = Math.max(0, 800 - (Date.now() - inicioCarregamento));
+      if (tempoRestante) await new Promise((resolve) => setTimeout(resolve, tempoRestante));
 
       if (onEntrar) {
         onEntrar();
       }
     } catch (err) {
+      const tempoRestante = Math.max(0, 800 - (Date.now() - inicioCarregamento));
+      if (tempoRestante) await new Promise((resolve) => setTimeout(resolve, tempoRestante));
       console.error('Erro no login:', err);
       if (err.response?.status === 429) {
         setErro('Muitas tentativas incorretas. Por favor, aguarde 15 minutos antes de tentar novamente.');
@@ -88,8 +94,7 @@ function Login({ onEntrar }) {
             {erro && <div className="login-error">{erro}</div>}
 
             <button type="submit" className="login-button" disabled={carregando} aria-busy={carregando}>
-              {carregando && <span className="loading-spinner" aria-hidden="true" />}
-              {carregando ? 'Entrando...' : 'Entrar'}
+              <span className="login-button-label">{carregando ? 'Entrando...' : 'Entrar'}</span>
             </button>
           </form>
           <p className="login-footer">CELC Finanças · Acesso restrito</p>
