@@ -4,18 +4,22 @@ import api from '../services/api'
 import './Membros.css'
 import { usePaginacao } from '../hooks/usePaginacao'
 import Paginacao from '../components/Paginacao'
+import ModalBase from '../components/ModalBase'
+import PopoverFiltro from '../components/PopoverFiltro'
+import { calcularIdade, formatarCPF, formatarData, formatarTelefone } from '../utils/formatacao'
 
 function Membros() {
   const [membros, setMembros] = useState([])
   const [modalAberto, setModalAberto] = useState(false)
   const [membroEmEdicao, setMembroEmEdicao] = useState(null)
   const [carregando, setCarregando] = useState(false)
+  const [salvando, setSalvando] = useState(false)
 
   // Estados dos filtros
   const [filtroNome, setFiltroNome] = useState('')
   const [filtroIdadeMin, setFiltroIdadeMin] = useState('')
   const [filtroIdadeMax, setFiltroIdadeMax] = useState('')
-  const [filtroEstadoCivil, setFiltroEstadoCivil] = useState('todos')
+  const [filtroEstadoCivil, setFiltroEstadoCivil] = useState([])
   const [filtroSexo, setFiltroSexo] = useState('todos')
 
   // Campos do formulário (conforme o membroSchema.js)
@@ -26,65 +30,6 @@ function Membros() {
   const [sexo, setSexo] = useState('Masculino')
   const [telefone, setTelefone] = useState('')
   const [filhos, setFilhos] = useState(0)
-
-  // Calcula a idade atual a partir da data de nascimento ISO (YYYY-MM-DD)
-  function calcularIdade(dataIso) {
-    if (!dataIso) return null
-    const dataPura = String(dataIso).split('T')[0]
-    const [ano, mes, dia] = dataPura.split('-').map(Number)
-    if (!ano || !mes || !dia) return null
-
-    const hoje = new Date()
-    let idade = hoje.getFullYear() - ano
-    const mesAtual = hoje.getMonth() + 1
-    const diaAtual = hoje.getDate()
-
-    if (mesAtual < mes || (mesAtual === mes && diaAtual < dia)) {
-      idade--
-    }
-    return idade
-  }
-
-  // Formata a data para ser exibida no padrão brasileiro
-  function formatarData(dataIso) {
-    if (!dataIso) return '-'
-
-    const dataPura = String(dataIso).split('T')[0]
-    const partes = dataPura.split('-')
-
-    if (partes.length !== 3) return ''
-
-    const [ano, mes, dia] = partes
-    return `${dia}/${mes}/${ano}`
-  }
-
-  function formatarTelefone(telefone) {
-    if (!telefone) return ''
-
-    const apenasNumeros = String(telefone).replace(/\D/g, '')
-
-    if (apenasNumeros.length === 11) {
-      return apenasNumeros.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3')
-    }
-
-    if (apenasNumeros.length === 10) {
-      return apenasNumeros.replace(/^(\d{2})(\d{4})(\d{4})$/, '($1) $2-$3')
-    }
-
-    return telefone
-  }
-
-  function formatarCPF(cpf) {
-    if (!cpf) return ''
-
-    const apenasNumeros = String(cpf).replace(/\D/g, '')
-
-    if (apenasNumeros.length === 11) {
-      return apenasNumeros.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')
-    }
-
-    return cpf
-  }
 
   // 1. BUSCAR MEMBROS AO CARREGAR A PÁGINA (GET /membros)
   async function carregarMembros() {
@@ -140,6 +85,7 @@ function Membros() {
   // 2. CADASTRAR OU ATUALIZAR MEMBRO (POST /membros ou PUT /membros/:id)
   async function salvarMembro(evento) {
     evento.preventDefault()
+    if (salvando) return
 
     if (!nome.trim() || !cpf.trim() || !telefone.trim() || !dataNascimento) {
       alert('Preencha todos os campos obrigatórios.')
@@ -161,6 +107,7 @@ function Membros() {
       filhos: Number(filhos) || 0,
     }
 
+    setSalvando(true)
     try {
       if (membroEmEdicao) {
         await api.put(`/membros/${membroEmEdicao.id || membroEmEdicao.membro_id}`, dadosPayload)
@@ -175,6 +122,8 @@ function Membros() {
     } catch (erro) {
       console.error('Erro ao salvar membro:', erro)
       alert(erro.response?.data?.erro || 'Erro ao processar a operação.')
+    } finally {
+      setSalvando(false)
     }
   }
 
@@ -198,7 +147,7 @@ function Membros() {
     setFiltroNome('')
     setFiltroIdadeMin('')
     setFiltroIdadeMax('')
-    setFiltroEstadoCivil('todos')
+    setFiltroEstadoCivil([])
     setFiltroSexo('todos')
   }
 
@@ -218,7 +167,7 @@ function Membros() {
 
       const estCivilMembro = membro.estado_civil || membro.estadoCivil || ''
       const matchEstadoCivil =
-        filtroEstadoCivil === 'todos' || estCivilMembro === filtroEstadoCivil
+        !filtroEstadoCivil.length || filtroEstadoCivil.includes(estCivilMembro)
 
       const matchSexo = filtroSexo === 'todos' || membro.sexo === filtroSexo
 
@@ -339,34 +288,24 @@ function Membros() {
             />
           </div>
 
-          <div className="membros-filtro-campo">
-            <label htmlFor="filtro-estado-civil">Estado Civil</label>
-            <select
-              id="filtro-estado-civil"
-              value={filtroEstadoCivil}
-              onChange={(e) => setFiltroEstadoCivil(e.target.value)}
-            >
-              <option value="todos">Todos</option>
-              <option value="Solteiro">Solteiro</option>
-              <option value="Casado">Casado</option>
-              <option value="Separado">Separado</option>
-              <option value="Divorciado">Divorciado</option>
-              <option value="Viúvo">Viúvo</option>
-            </select>
-          </div>
+          <PopoverFiltro
+            className="membros-filtro-campo"
+            label="Estado Civil"
+            resumo={filtroEstadoCivil.length === 0 ? 'Todos'
+              : filtroEstadoCivil.length <= 2 ? filtroEstadoCivil.join(', ')
+                : `${filtroEstadoCivil.length} selecionados`}
+          >
+            {['Solteiro', 'Casado', 'Separado', 'Divorciado', 'Viúvo'].map((opcao) => (
+              <label className="popover-filtro-opcao" key={opcao}>
+                <input type="checkbox" checked={filtroEstadoCivil.includes(opcao)} onChange={() => setFiltroEstadoCivil((atual) => atual.includes(opcao) ? atual.filter((item) => item !== opcao) : [...atual, opcao])} />
+                <span>{opcao}</span>
+              </label>
+            ))}
+          </PopoverFiltro>
 
-          <div className="membros-filtro-campo">
-            <label htmlFor="filtro-sexo">Sexo</label>
-            <select
-              id="filtro-sexo"
-              value={filtroSexo}
-              onChange={(e) => setFiltroSexo(e.target.value)}
-            >
-              <option value="todos">Todos</option>
-              <option value="Masculino">Masculino</option>
-              <option value="Feminino">Feminino</option>
-            </select>
-          </div>
+          <PopoverFiltro className="membros-filtro-campo" id="filtro-sexo" label="Sexo" value={filtroSexo} onChange={(e) => setFiltroSexo(e.target.value)} options={[
+            { value: 'todos', label: 'Todos' }, { value: 'Masculino', label: 'Masculino' }, { value: 'Feminino', label: 'Feminino' },
+          ]} />
 
           <button
             type="button"
@@ -395,7 +334,7 @@ function Membros() {
             <tbody>
               {carregando ? (
                 <tr>
-                  <td colSpan="8" className="membros-vazios">Carregando os membros...</td>
+                  <td colSpan="8" className="membros-vazios"><span className="loading-inline"><span className="loading-spinner" aria-hidden="true" />Carregando os membros...</span></td>
                 </tr>
               ) : (
                 membrosPaginados.map((membro) => (
@@ -453,14 +392,7 @@ function Membros() {
       </section>
 
       {modalAberto && (
-        <div
-          className="modal-overlay"
-          onMouseDown={(evento) => {
-            if (evento.target === evento.currentTarget) {
-              setModalAberto(false)
-            }
-          }}
-        >
+        <ModalBase className="modal-overlay" onClose={() => { if (!salvando) setModalAberto(false) }}>
           <section
             className="membro-modal"
             role="dialog"
@@ -478,7 +410,8 @@ function Membros() {
               <button
                 type="button"
                 className="modal-close-button"
-                onClick={() => setModalAberto(false)}
+                onClick={() => { if (!salvando) setModalAberto(false) }}
+                disabled={salvando}
                 aria-label="Fechar janela"
               >
                 <X size={21} />
@@ -486,7 +419,8 @@ function Membros() {
             </header>
 
             <form className="membro-form" onSubmit={salvarMembro}>
-              <label htmlFor="nome-membro">Nome Completo (Mín. 3 letras)</label>
+              <div className="membro-form-grid">
+              <div className="membro-field"><label htmlFor="nome-membro">Nome Completo (Mín. 3 letras)</label>
               <input
                 id="nome-membro"
                 type="text"
@@ -494,9 +428,9 @@ function Membros() {
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
                 required
-              />
+              /></div>
 
-              <label htmlFor="cpf-membro">CPF (Apenas 11 dígitos)</label>
+              <div className="membro-field"><label htmlFor="cpf-membro">CPF (Apenas 11 dígitos)</label>
               <input
                 id="cpf-membro"
                 type="text"
@@ -505,41 +439,28 @@ function Membros() {
                 value={cpf}
                 onChange={(e) => setCpf(e.target.value)}
                 required
-              />
+              /></div>
 
-              <label htmlFor="nascimento-membro">Data de Nascimento</label>
+              <div className="membro-field"><label htmlFor="nascimento-membro">Data de Nascimento</label>
               <input
                 id="nascimento-membro"
                 type="date"
                 value={dataNascimento}
                 onChange={(e) => setDataNascimento(e.target.value)}
                 required
-              />
+              /></div>
 
-              <label htmlFor="estado-civil">Estado Civil</label>
-              <select
-                id="estado-civil"
-                value={estadoCivil}
-                onChange={(e) => setEstadoCivil(e.target.value)}
-              >
-                <option value="Solteiro">Solteiro</option>
-                <option value="Casado">Casado</option>
-                <option value="Separado">Separado</option>
-                <option value="Divorciado">Divorciado</option>
-                <option value="Viúvo">Viúvo</option>
-              </select>
+              <PopoverFiltro className="membro-field" id="estado-civil" label="Estado Civil" value={estadoCivil} onChange={(e) => setEstadoCivil(e.target.value)} options={[
+                { value: 'Solteiro', label: 'Solteiro' }, { value: 'Casado', label: 'Casado' },
+                { value: 'Separado', label: 'Separado' }, { value: 'Divorciado', label: 'Divorciado' },
+                { value: 'Viúvo', label: 'Viúvo' },
+              ]} />
 
-              <label htmlFor="sexo-membro">Sexo</label>
-              <select
-                id="sexo-membro"
-                value={sexo}
-                onChange={(e) => setSexo(e.target.value)}
-              >
-                <option value="Masculino">Masculino</option>
-                <option value="Feminino">Feminino</option>
-              </select>
+              <PopoverFiltro className="membro-field" id="sexo-membro" label="Sexo" value={sexo} onChange={(e) => setSexo(e.target.value)} options={[
+                { value: 'Masculino', label: 'Masculino' }, { value: 'Feminino', label: 'Feminino' },
+              ]} />
 
-              <label htmlFor="telefone-membro">Telefone (11 dígitos)</label>
+              <div className="membro-field"><label htmlFor="telefone-membro">Telefone (11 dígitos)</label>
               <input
                 id="telefone-membro"
                 type="text"
@@ -548,9 +469,9 @@ function Membros() {
                 value={telefone}
                 onChange={(e) => setTelefone(e.target.value)}
                 required
-              />
+              /></div>
 
-              <label htmlFor="filhos-membro">Quantidade de Filhos</label>
+              <div className="membro-field"><label htmlFor="filhos-membro">Quantidade de Filhos</label>
               <input
                 id="filhos-membro"
                 type="number"
@@ -559,24 +480,27 @@ function Membros() {
                 placeholder="Ex.: 0"
                 value={filhos}
                 onChange={(e) => setFilhos(e.target.value)}
-              />
+              /></div>
 
+              </div>
               <div className="modal-actions">
                 <button
                   type="button"
                   className="modal-cancel-button"
-                  onClick={() => setModalAberto(false)}
+                  onClick={() => { if (!salvando) setModalAberto(false) }}
+                  disabled={salvando}
                 >
                   Cancelar
                 </button>
 
-                <button type="submit" className="modal-save-button">
-                  {membroEmEdicao ? 'Salvar Alterações' : 'Cadastrar membro'}
+                <button type="submit" className="modal-save-button" disabled={salvando} aria-busy={salvando}>
+                  {salvando && <span className="loading-spinner" aria-hidden="true" />}
+                  {salvando ? 'Salvando...' : (membroEmEdicao ? 'Salvar Alterações' : 'Cadastrar membro')}
                 </button>
               </div>
             </form>
           </section>
-        </div>
+        </ModalBase>
       )}
     </main>
   )

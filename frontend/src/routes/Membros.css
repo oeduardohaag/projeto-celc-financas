@@ -245,6 +245,10 @@
   min-width: 150px;
 }
 
+.membros-filtros > .popover-filtro {
+  flex: 1;
+}
+
 .membros-filtro-nome {
   flex: 2;
   min-width: 210px;
@@ -262,6 +266,34 @@
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
+}
+
+.membros-filtros .popover-filtro-opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #35404c;
+  font-size: .84rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+}
+
+.membros-filtros .popover-filtro-opcao > span {
+  display: block;
+  flex: 1;
+  margin: 0;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+.membros-filtros .popover-filtro-opcao input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 0;
 }
 
 .membros-filtro-campo input,
@@ -379,8 +411,8 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-width: 36px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0 11px;
   border: 1px solid;
   border-radius: 9px;
@@ -390,6 +422,9 @@
   cursor: pointer;
   transition: background .2s, color .2s, border-color .2s;
 }
+
+.membros-page .edit-button:focus-visible,
+.membros-page .delete-button:focus-visible { outline: 3px solid rgba(212, 175, 55, .45); outline-offset: 2px; }
 
 .membros-page .edit-button {
   margin-right: 6px;
@@ -427,10 +462,12 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 2000;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100vw;
+  height: 100vh;
   padding: 20px;
   background: rgba(11, 14, 18, .65);
   backdrop-filter: blur(4px);
@@ -467,10 +504,16 @@
 }
 
 .modal-actions {
+  position: sticky;
+  bottom: -1px;
+  z-index: 1;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 22px;
+  margin: 18px -2px -2px 0;
+  padding: 14px 2px 2px 0;
+  border-top: 1px solid var(--border);
+  background: #fff;
 }
 
 .modal-cancel-button {
@@ -493,11 +536,13 @@
 
 /* janela do membro */
 .membro-modal {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 520px;
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 28px;
+  max-width: 720px;
+  max-height: min(90vh, 900px);
+  overflow: hidden;
+  padding: 0 0 24px 20px;
   border-top: 4px solid var(--gold);
   border-radius: var(--radius);
   background: #fff;
@@ -506,11 +551,17 @@
 }
 
 .membro-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  margin: 0 -28px 18px;
+  padding: 24px 28px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
 }
 
 .membro-modal-header h2 {
@@ -527,8 +578,31 @@
 }
 
 .membro-form {
+  display: block;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.membro-form-grid {
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 14px;
+}
+
+.membro-field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+
+.membro-form .popover-filtro-opcao,
+.membro-form .popover-filtro-opcao > span {
+  margin: 0;
+  color: #35404c;
+  font-size: .84rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .membro-form label {
@@ -540,10 +614,12 @@
 }
 
 .membro-form input,
-.membro-form select {
+.membro-form select,
+.membro-form .membro-field .popover-filtro-trigger {
   width: 100%;
+  height: 46px;
   min-height: 46px;
-  padding: 10px 14px;
+  padding: 0 14px;
   box-sizing: border-box;
   border: 1.5px solid #dde2ea;
   border-radius: 10px;
@@ -555,16 +631,26 @@
 }
 
 .membro-form input:hover,
-.membro-form select:hover {
+.membro-form select:hover,
+.membro-form .membro-field .popover-filtro-trigger:hover {
   border-color: #cfd6df;
 }
 
 .membro-form input:focus,
-.membro-form select:focus {
+.membro-form select:focus,
+.membro-form .membro-field .popover-filtro-trigger:focus-visible {
   background: #fff;
   border-color: var(--gold);
   box-shadow: 0 0 0 4px rgba(212, 175, 55, .2);
 }
+
+.membro-field > label,
+.membro-field > .popover-filtro-label {
+  min-height: 2.5em;
+  margin-top: 8px;
+  line-height: 1.25;
+}
+
 
 /* ===== Responsivo ===== */
 @media (max-width: 600px) {
@@ -596,8 +682,12 @@
   }
 
   .membro-modal {
-    padding: 20px;
+    padding: 0 20px 20px;
   }
+
+  .membro-modal-header { margin: 0 -20px 14px; padding: 20px 20px 14px; }
+
+  .membro-form-grid { grid-template-columns: 1fr; }
 
   .modal-actions {
     flex-direction: column-reverse;
