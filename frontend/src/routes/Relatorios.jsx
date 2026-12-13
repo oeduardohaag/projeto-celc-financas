@@ -399,7 +399,7 @@ function Relatorios() {
 
           <article className="relatorios-card">
             <p>Total de despesas</p>
-            <h3 className={totalDespesas > 0 ? 'valor-positivo' : totalDespesas < 0 ? 'valor-negativo' : ''}><NumeroAnimado valor={totalDespesas} formatar={formatarMoeda} /></h3>
+            <h3 className={(totalDespesas*-1) > 0 ? 'valor-positivo' : (totalDespesas*-1) < 0 ? 'valor-negativo' : ''}><NumeroAnimado valor={totalDespesas * -1} formatar={formatarMoeda} /></h3>
             <small>Saídas pagas filtradas</small>
           </article>
 
