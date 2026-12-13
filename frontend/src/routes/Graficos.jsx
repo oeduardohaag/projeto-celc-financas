@@ -34,6 +34,7 @@ function Graficos() {
   const {
     carregando, anoSelecionado, setAnoSelecionado, origemSelecionada, setOrigemSelecionada,
     mostrarMeta, setMostrarMeta, anosDisponiveis, dadosMensais, dadosDistribuicao, dadosDistribuicaoDespesas,
+    criterioDataPizza, setCriterioDataPizza,
   } = useDadosGraficos()
 
   return (
@@ -138,6 +139,20 @@ function Graficos() {
         </motion.article>
 
         <motion.section className="charts-distribuicao" aria-label="Distribuição por classificação" variants={{ hidden: {}, visible: { transition: { staggerChildren: .06 } } }}>
+          <div className="distribuicao-controles">
+            <span className="distribuicao-controles-label">Considerar pela</span>
+            <div className="distribuicao-segmentado" role="group" aria-label="Critério de data da distribuição">
+              {[
+                { valor: 'pagamento', texto: 'Data de pagamento' },
+                { valor: 'vencimento', texto: 'Data de vencimento' },
+              ].map((opcao) => (
+                <motion.button key={opcao.valor} type="button" className={`distribuicao-segmento${criterioDataPizza === opcao.valor ? ' ativo' : ''}`} onClick={() => setCriterioDataPizza(opcao.valor)} whileTap={{ scale: .97 }} transition={{ duration: .15 }} aria-pressed={criterioDataPizza === opcao.valor}>
+                  {criterioDataPizza === opcao.valor && <motion.span className="distribuicao-segmento-indicador" layoutId="criterio-data-distribuicao" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                  <span>{opcao.texto}</span>
+                </motion.button>
+              ))}
+            </div>
+          </div>
           {[
             { classificacao: 'Receitas', descricao: 'Proporção das entradas agrupadas por categoria.', dados: dadosDistribuicao, vazio: 'Nenhuma receita registrada.', cor: '#16a34a' },
             { classificacao: 'Despesas', descricao: 'Proporção das saídas agrupadas por categoria.', dados: dadosDistribuicaoDespesas, vazio: 'Nenhuma despesa registrada.', cor: '#9b1a1a' },

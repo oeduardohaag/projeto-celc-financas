@@ -14,6 +14,7 @@ export function useDadosGraficos() {
   const anoAtual = String(new Date().getFullYear())
   const [anoSelecionado, setAnoSelecionado] = useState(anoAtual)
   const [origemSelecionada, setOrigemSelecionada] = useState('todas')
+  const [criterioDataPizza, setCriterioDataPizza] = useState('pagamento')
   const [metaArrecadacao, setMetaArrecadacao] = useState(5000)
   const [mostrarMeta, setMostrarMeta] = useState(true)
 
@@ -67,26 +68,35 @@ export function useDadosGraficos() {
     return { mes: mes.nome, receitas, despesas, meta: Number(metaArrecadacao) || 0 }
   }), [contasFiltradas, metaArrecadacao])
 
+  const contasDistribuicaoFiltradas = useMemo(() => contas.filter((conta) => {
+    if (origemSelecionada !== 'todas' && conta.origem !== origemSelecionada) return false
+    const dataReferencia = criterioDataPizza === 'pagamento'
+      ? (conta.data_pgto || conta.data_pagamento)
+      : conta.data_vencimento
+    if (!dataReferencia) return false
+    return String(dataReferencia).split('T')[0].split('-')[0] === anoSelecionado
+  }), [contas, origemSelecionada, criterioDataPizza, anoSelecionado])
+
   const dadosDistribuicao = useMemo(() => {
     const grupos = new Map()
-    contasFiltradas.filter((conta) => conta.classificacao === 'Receita').forEach((conta) => {
+    contasDistribuicaoFiltradas.filter((conta) => conta.classificacao === 'Receita').forEach((conta) => {
       const categoria = conta.categoria || 'Outros'
       grupos.set(categoria, (grupos.get(categoria) || 0) + (Number(conta.valor) || 0))
     })
     return Array.from(grupos.entries()).map(([nome, valor]) => ({ nome, valor })).sort((a, b) => b.valor - a.valor)
-  }, [contasFiltradas])
+  }, [contasDistribuicaoFiltradas])
 
   const dadosDistribuicaoDespesas = useMemo(() => {
     const grupos = new Map()
-    contasFiltradas.filter((conta) => conta.classificacao === 'Despesa').forEach((conta) => {
+    contasDistribuicaoFiltradas.filter((conta) => conta.classificacao === 'Despesa').forEach((conta) => {
       const categoria = conta.categoria || 'Outros'
       grupos.set(categoria, (grupos.get(categoria) || 0) + (Number(conta.valor) || 0))
     })
     return Array.from(grupos.entries()).map(([nome, valor]) => ({ nome, valor })).sort((a, b) => b.valor - a.valor)
-  }, [contasFiltradas])
+  }, [contasDistribuicaoFiltradas])
 
   return {
-    carregando, anoSelecionado, setAnoSelecionado, origemSelecionada, setOrigemSelecionada,
+    carregando, anoSelecionado, setAnoSelecionado, origemSelecionada, setOrigemSelecionada, criterioDataPizza, setCriterioDataPizza,
     metaArrecadacao, mostrarMeta, setMostrarMeta, anosDisponiveis, dadosMensais, dadosDistribuicao, dadosDistribuicaoDespesas
   }
 }
