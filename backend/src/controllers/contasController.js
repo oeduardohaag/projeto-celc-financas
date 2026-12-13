@@ -2,6 +2,7 @@
 const contasModel = require('../models/contasModel');
 const dashboardModel = require('../models/dashboardModel');
 const { contasSchema } = require('../schemas/contasSchema');
+const importacaoContasService = require('../services/importacaoContasService');
 
 const contasController = {
   // Função para criar uma nova conta
@@ -10,6 +11,16 @@ const contasController = {
       const dadosValidados = contasSchema.parse(req.body);
       const novaConta = await contasModel.criarConta(dadosValidados);
       return res.status(201).json({ status: 'sucesso', dados: novaConta });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async importarPlanilha(req, res, next) {
+    try {
+      if (!req.file) return res.status(400).json({ status: 'erro', mensagem: 'Selecione uma planilha .xlsx ou .csv.' });
+      const resultado = await importacaoContasService.importar(req.file.buffer, req.file.originalname);
+      return res.status(200).json({ status: 'sucesso', dados: resultado });
     } catch (error) {
       next(error);
     }
