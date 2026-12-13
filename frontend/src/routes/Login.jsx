@@ -6,6 +6,7 @@ import './Login.css';
 function Login({ onEntrar }) {
   const [login, setLogin] = useState('');
   const [senha, setSenha] = useState('');
+  const [lembrarDeMim, setLembrarDeMim] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(null);
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(false);
@@ -16,7 +17,7 @@ function Login({ onEntrar }) {
     setCarregando(true);
 
     try {
-      await api.post('/auth/login', { login, senha });
+      await api.post('/auth/login', { login, senha, lembrarDeMim });
 
       if (onEntrar) {
         onEntrar();
@@ -73,6 +74,16 @@ function Login({ onEntrar }) {
                 {mostrarSenha ? <Eye size={18} /> : <EyeOff size={18} />}
               </button>
             </div>
+
+            <label className="login-remember" htmlFor="lembrar-de-mim">
+              <input
+                id="lembrar-de-mim"
+                type="checkbox"
+                checked={lembrarDeMim}
+                onChange={(e) => setLembrarDeMim(e.target.checked)}
+              />
+              <span>Lembrar de mim</span>
+            </label>
 
             {erro && <div className="login-error">{erro}</div>}
 

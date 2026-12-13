@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 
 const authController = {
   async login(req, res) {
-    const { login, senha } = req.body;
+    const { login, senha, lembrarDeMim } = req.body;
 
     // Validação dos dados de entrada
     try {
@@ -34,10 +34,14 @@ const authController = {
       }
 
       // Gera o token JWT
+      const duracaoSessao = lembrarDeMim === true ? '30d' : '8h';
+      const duracaoCookie = lembrarDeMim === true
+        ? 30 * 24 * 60 * 60 * 1000
+        : 8 * 60 * 60 * 1000;
       const token = jwt.sign(
         { id: usuario.id, login: usuario.login },
         process.env.JWT_SECRET,
-        { expiresIn: '8h' }
+        { expiresIn: duracaoSessao }
       );
 
       // Configura o cookie com o token JWT
@@ -46,7 +50,7 @@ const authController = {
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
         path: '/',
-        maxAge: 8 * 60 * 60 * 1000
+        maxAge: duracaoCookie
       });
 
       return res.status(200).json({

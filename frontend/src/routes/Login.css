@@ -131,6 +131,35 @@
 .login-password-field { position: relative; width: 100%; }
 .login-password-field input { padding-right: 46px; }
 
+.login-form .login-remember {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 36px;
+  align-items: center;
+  gap: 9px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.login-form .login-remember input {
+  width: 17px;
+  min-width: 17px;
+  min-height: 17px;
+  height: 17px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--gold-dark);
+  cursor: pointer;
+}
+
+.login-form .login-remember input:focus-visible {
+  outline: 3px solid rgba(212, 175, 55, .28);
+  outline-offset: 2px;
+}
+
 .mostrar-senha {
   position: absolute;
   top: 50%;
