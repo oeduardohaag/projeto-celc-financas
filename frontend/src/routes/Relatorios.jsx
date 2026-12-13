@@ -251,9 +251,9 @@ function Relatorios() {
             <h1>Relatórios</h1>
             <p>Consulte os totais e as contribuições dos membros da CELC.</p>
           </div>
-          <button type="button" className="relatorios-exportar-button" onClick={abrirExportacao}>
+          <motion.button type="button" className="relatorios-exportar-button" onClick={abrirExportacao} whileTap={{ scale: .96 }} whileHover={{ y: -1 }} transition={{ duration: .14 }}>
             Exportar PDF
-          </button>
+          </motion.button>
         </div>
       </header>
 
