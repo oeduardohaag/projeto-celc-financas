@@ -18,95 +18,98 @@
   --gold-gradient: linear-gradient(135deg, #f3d97a, #d4af37 55%, #a8861f);
 }
 
-* {
-  font-family: 'Poppins', sans-serif;
-}
-
-/* ===== Fundo da tela de login ===== */
 .login-page {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  overflow-y: auto;
+  display: block;
+  padding: 0;
+  overflow: hidden;
   color: var(--text);
-  background:
-    radial-gradient(circle at 15% 10%, rgba(212, 175, 55, .25), transparent 40%),
-    radial-gradient(circle at 90% 95%, rgba(212, 175, 55, .14), transparent 45%),
-    linear-gradient(160deg, #1c2631, var(--black) 70%);
+  background: var(--surface);
 }
 
-/* ===== Cartão ===== */
 .login-card {
+  display: grid;
+  grid-template-columns: minmax(400px, .9fr) minmax(0, 1.1fr);
   width: 100%;
-  max-width: 430px;
-  padding: 2.5rem 2.25rem 2.25rem;
-  border-top: 4px solid var(--gold);
-  border-radius: var(--radius);
+  height: 100vh;
+  min-height: 560px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
   background: var(--surface);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+  box-shadow: none;
   animation: loginEntrada .6s ease both;
 }
 
 @keyframes loginEntrada {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(.98);
-  }
+  from { opacity: 0; transform: translateY(16px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.login-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 56px clamp(34px, 5vw, 72px);
 }
 
 .logo-celc-financas {
   display: block;
-  width: 70px;
+  width: 72px;
   height: auto;
-  margin: 0 auto 1rem;
+  margin: 0 0 7px;
 }
 
 .login-header {
-  margin-bottom: 1.75rem;
-  text-align: center;
+  margin-bottom: 30px;
+  text-align: left;
+}
+
+.login-eyebrow {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--gold-dark);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .16em;
 }
 
 .login-header h1 {
-  margin: 0 0 .4rem;
+  margin: 0 0 8px;
   color: var(--black);
-  font-size: 1.65rem;
+  font-size: clamp(1.8rem, 3vw, 2.15rem);
   font-weight: 700;
-  letter-spacing: -.01em;
+  letter-spacing: -.035em;
 }
 
 .login-header p {
   margin: 0;
   color: var(--muted);
-  font-size: .9rem;
+  font-size: .92rem;
 }
 
-/* ===== Formulário ===== */
 .login-form {
   display: grid;
-  gap: .5rem;
+  gap: .55rem;
 }
 
 .login-form label {
-  margin-top: .5rem;
+  margin-top: .55rem;
   color: var(--ink);
-  font-size: .82rem;
+  font-size: .8rem;
   font-weight: 600;
   letter-spacing: .02em;
 }
 
 .login-form input {
   width: 100%;
-  min-height: 48px;
-  padding: .65rem .9rem;
+  min-height: 50px;
+  padding: .7rem .95rem;
   box-sizing: border-box;
   border: 1.5px solid #dde2ea;
   border-radius: var(--radius-sm);
@@ -117,29 +120,25 @@
   transition: border-color .2s, box-shadow .2s, background .2s;
 }
 
-.login-form input::placeholder {
-  color: #a0a8b3;
-}
-
-.login-form input:hover {
-  border-color: #cfd6df;
-}
-
+.login-form input::placeholder { color: #a0a8b3; }
+.login-form input:hover { border-color: #cfd6df; }
 .login-form input:focus {
   background: #fff;
   border-color: var(--gold);
   box-shadow: 0 0 0 4px rgba(212, 175, 55, .2);
 }
 
-/* botão do olho (mostrar/ocultar senha) */
+.login-password-field { position: relative; width: 100%; }
+.login-password-field input { padding-right: 46px; }
+
 .mostrar-senha {
   position: absolute;
-  right: 10px;
   top: 50%;
-  transform: translateY(-50%);
+  right: 10px;
   display: flex;
   align-items: center;
   padding: 6px;
+  transform: translateY(-50%);
   border: none;
   border-radius: 8px;
   background: none;
@@ -148,14 +147,10 @@
   transition: color .2s, background .2s;
 }
 
-.mostrar-senha:hover {
-  color: var(--gold-dark);
-  background: var(--gold-soft);
-}
+.mostrar-senha:hover { color: var(--gold-dark); background: var(--gold-soft); }
 
-/* mensagem de erro */
 .login-error {
-  margin-top: .25rem;
+  margin-top: .4rem;
   padding: .7rem .9rem;
   border-left: 4px solid var(--danger);
   border-radius: 8px;
@@ -166,15 +161,13 @@
   line-height: 1.45;
 }
 
-/* botão Entrar */
 .login-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   width: 100%;
-  min-height: 48px;
-  margin-top: .75rem;
+  min-height: 50px;
+  margin-top: 18px;
   padding: 0 18px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -184,31 +177,110 @@
   font-weight: 700;
   letter-spacing: .03em;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(168, 134, 31, .45);
+  box-shadow: 0 4px 14px rgba(168, 134, 31, .32);
   transition: filter .2s, transform .15s, box-shadow .2s;
 }
 
 .login-button:hover:not(:disabled) {
   filter: brightness(1.07);
   transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(168, 134, 31, .5);
+  box-shadow: 0 8px 22px rgba(168, 134, 31, .4);
+}
+.login-button:active:not(:disabled) { transform: scale(.98); }
+.login-button:disabled { opacity: .65; cursor: not-allowed; }
+
+.login-footer {
+  margin: 32px 0 0;
+  color: #8a939e;
+  font-size: .72rem;
+  letter-spacing: .02em;
 }
 
-.login-button:active:not(:disabled) {
-  transform: scale(.98);
+.login-image-panel {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  background: #171b20;
 }
 
-.login-button:disabled {
-  opacity: .65;
-  cursor: not-allowed;
+.login-image-panel > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  filter: grayscale(1) brightness(.74);
+}
+
+.login-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 14, 18, .04) 20%, rgba(11, 14, 18, .28) 52%, rgba(11, 14, 18, .92) 100%);
+}
+
+.login-image-panel::before {
+  position: absolute;
+  z-index: 1;
+  inset: 18px;
+  border: 1px solid rgba(243, 217, 122, .42);
+  border-radius: 14px;
+  content: '';
+  pointer-events: none;
+}
+
+.login-image-caption {
+  position: absolute;
+  z-index: 2;
+  right: clamp(32px, 5vw, 64px);
+  bottom: clamp(42px, 7vh, 76px);
+  left: clamp(32px, 5vw, 64px);
+  color: #fff;
+}
+
+.login-image-caption span {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--gold-light);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  line-height: 1.6;
+}
+
+.login-image-caption h2 {
+  max-width: 440px;
+  margin: 0;
+  font-size: clamp(1.55rem, 3vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+
+@media (max-width: 800px) {
+  .login-page { overflow-y: auto; }
+  .login-card {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    min-height: auto;
+  }
+  .login-panel { max-width: none; padding: 38px clamp(24px, 8vw, 56px); }
+  .logo-celc-financas { width: 62px; margin-bottom: 22px; }
+  .login-header { margin-bottom: 22px; }
+  .login-footer { margin-top: 22px; }
+  .login-image-panel { min-height: 320px; }
+  .login-image-panel > img { object-position: center 45%; }
 }
 
 @media (max-width: 480px) {
-  .login-card {
-    padding: 1.75rem 1.25rem;
-  }
-
-  .login-header h1 {
-    font-size: 1.4rem;
-  }
+  .login-page { padding: 0; }
+  .login-card { border-radius: 0; }
+  .login-panel { padding: 30px 24px; }
+  .login-header h1 { font-size: 1.65rem; }
+  .login-image-panel { min-height: 250px; }
+  .login-image-panel::before { inset: 12px; }
+  .login-image-caption { right: 28px; bottom: 32px; left: 28px; }
+  .login-image-caption h2 { font-size: 1.45rem; }
 }

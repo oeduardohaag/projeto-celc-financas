@@ -37,49 +37,61 @@ function Login({ onEntrar }) {
   return (
     <main className="login-page">
       <div className="login-card">
-          <img className="logo-celc-financas" src="/celc-financas-icon.png" alt="CELC Finanças"/>
-        <header className="login-header">
-          <h1>CELC Finanças</h1>
-          <p>Faça login para acessar o sistema</p>
-        </header>
+        <section className="login-panel">
+          <img className="logo-celc-financas" src="/celc-financas-icon.png" alt="CELC Finanças" />
+          <header className="login-header">
+            <h1>CELC Finanças</h1>
+            <p>Faça login para acessar o sistema</p>
+          </header>
 
-        <form onSubmit={handleSubmit} className="login-form">
-          <label htmlFor="usuario">Usuário</label>
-          <input
-            id="usuario"
-            type="text"
-            placeholder="Digite o seu usuário"
-            value={login}
-            onChange={(e) => setLogin(e.target.value)}
-            required
-          />
-
-          <label htmlFor="senha">Senha</label>
-          <div style={{ position: 'relative', width: '100%' }}>
+          <form onSubmit={handleSubmit} className="login-form">
+            <label htmlFor="usuario">Usuário</label>
             <input
-              id="senha"
-              type={mostrarSenha ? 'text' : 'password'}
-              placeholder="Digite a sua senha"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
+              id="usuario"
+              type="text"
+              placeholder="Digite o seu usuário"
+              value={login}
+              onChange={(e) => setLogin(e.target.value)}
               required
-              style={{ width: '100%', paddingRight: '40px' }}
             />
-            <button
-              type="button"
-              onClick={() => setMostrarSenha(!mostrarSenha)}
-              className="mostrar-senha"
-            >
-              {mostrarSenha ? <Eye size={18} /> : <EyeOff size={18} />}
+
+            <label htmlFor="senha">Senha</label>
+            <div className="login-password-field">
+              <input
+                id="senha"
+                type={mostrarSenha ? 'text' : 'password'}
+                placeholder="Digite a sua senha"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setMostrarSenha(!mostrarSenha)}
+                className="mostrar-senha"
+              >
+                {mostrarSenha ? <Eye size={18} /> : <EyeOff size={18} />}
+              </button>
+            </div>
+
+            {erro && <div className="login-error">{erro}</div>}
+
+            <button type="submit" className="login-button" disabled={carregando} aria-busy={carregando}>
+              {carregando && <span className="loading-spinner" aria-hidden="true" />}
+              {carregando ? 'Entrando...' : 'Entrar'}
             </button>
+          </form>
+          <p className="login-footer">CELC Finanças · Acesso restrito</p>
+        </section>
+
+        <aside className="login-image-panel" aria-label="Comunidade CELC em louvor">
+          <img src="/celc-louvando.png" alt="Comunidade reunida em um momento de louvor" />
+          <div className="login-image-overlay" />
+          <div className="login-image-caption">
+            <span>COMUNIDADE EVANGÉLICA LUTERANA DE CRICIÚMA</span>
+            <h2>Cuidando com responsabilidade dos recursos da nossa comunidade.</h2>
           </div>
-
-          {erro && <div className="login-error">{erro}</div>}
-
-          <button type="submit" className="login-button" disabled={carregando}>
-            {carregando ? 'Entrando...' : 'Entrar'}
-          </button>
-        </form>
+        </aside>
       </div>
     </main>
   );
