@@ -22,6 +22,12 @@
   font-family: 'Poppins', sans-serif;
 }
 
+/* Navegação e ações mobile só aparecem dentro do breakpoint mobile. */
+.finance-bottom-nav,
+.finance-mobile-actions {
+  display: none;
+}
+
 /* ===== MENU LATERAL ===== */
 
 .finance-sidebar {
