@@ -425,7 +425,7 @@ function Relatorios() {
 
           <article className="relatorios-card">
             <p>Saldo líquido</p>
-            <h3 className={saldoLiquido >= 0 ? 'valor-positivo' : 'valor-negativo'}>
+            <h3 className={saldoLiquido > 0 ? 'valor-positivo' : saldoLiquido < 0 ? 'valor-negativo' : ''}>
               <NumeroAnimado valor={saldoLiquido} formatar={formatarMoeda} />
             </h3>
             <small>Receitas menos despesas</small>

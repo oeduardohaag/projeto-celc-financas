@@ -87,6 +87,8 @@
   letter-spacing: -.035em;
 }
 
+.login-mobile-title { display: none; }
+
 .login-header p {
   margin: 0;
   color: var(--muted);
@@ -191,6 +193,9 @@
 }
 
 .login-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -208,6 +213,33 @@
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(168, 134, 31, .32);
   transition: filter .2s, transform .15s, box-shadow .2s;
+}
+
+.login-button::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: inherit;
+  background: #15803d;
+  content: '';
+}
+
+.login-button[aria-busy="true"] {
+  color: #fff;
+  opacity: 1;
+  cursor: wait;
+  box-shadow: 0 4px 14px rgba(21, 128, 61, .3);
+}
+
+.login-button[aria-busy="true"]::before {
+  animation: loginProgresso .8s linear forwards;
+}
+
+.login-button-label { position: relative; z-index: 1; }
+
+@keyframes loginProgresso {
+  to { width: 100%; }
 }
 
 .login-button:hover:not(:disabled) {
@@ -287,29 +319,77 @@
 }
 
 @media (max-width: 800px) {
-  .login-page { overflow-y: auto; }
-  .login-card {
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    height: auto;
-    min-height: 100vh;
-    min-height: auto;
+  .login-page {
+    overflow: hidden;
+    min-height: 100dvh;
+    background: #171b20;
   }
-  .login-panel { max-width: none; padding: 38px clamp(24px, 8vw, 56px); }
-  .logo-celc-financas { width: 62px; margin-bottom: 22px; }
-  .login-header { margin-bottom: 22px; }
-  .login-footer { margin-top: 22px; }
-  .login-image-panel { min-height: 320px; }
-  .login-image-panel > img { object-position: center 45%; }
+  .login-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    background: transparent;
+  }
+  .login-panel {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 500px);
+    max-width: 500px;
+    min-height: 100%;
+    justify-content: center;
+    padding: 32px clamp(24px, 8vw, 56px);
+  }
+  .logo-celc-financas,
+  .login-header,
+  .login-footer,
+  .login-image-caption { display: none; }
+  .login-mobile-title {
+    display: block;
+    margin: 0 0 20px;
+    color: #fff;
+    font-size: clamp(1.6rem, 7vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    text-align: center;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .45);
+  }
+  .login-image-panel {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    min-height: 0;
+  }
+  .login-image-panel > img {
+    object-position: center 45%;
+    filter: brightness(.48);
+  }
+  .login-image-overlay {
+    background: linear-gradient(180deg, rgba(11, 14, 18, .12), rgba(11, 14, 18, .44));
+  }
+  .login-image-panel::before { display: none; }
+  .login-form label { color: #fff; }
+  .login-form input:not([type="checkbox"]) {
+    border-color: rgba(255, 255, 255, .56);
+    background: rgba(11, 14, 18, .28);
+    color: #fff;
+    backdrop-filter: blur(8px);
+  }
+  .login-form input:not([type="checkbox"])::placeholder { color: rgba(255, 255, 255, .76); }
+  .login-form input:not([type="checkbox"]):focus {
+    border-color: var(--gold-light);
+    background: rgba(11, 14, 18, .5);
+    box-shadow: 0 0 0 4px rgba(243, 217, 122, .22);
+  }
+  .login-form .login-remember { color: #fff; }
+  .login-form .login-remember input { accent-color: #15803d; }
+  .mostrar-senha { color: #fff; }
+  .mostrar-senha:hover { color: var(--gold-light); background: rgba(255, 255, 255, .12); }
+  .login-button { margin-top: 18px; }
 }
 
 @media (max-width: 480px) {
   .login-page { padding: 0; }
-  .login-card { border-radius: 0; }
   .login-panel { padding: 30px 24px; }
-  .login-header h1 { font-size: 1.65rem; }
-  .login-image-panel { min-height: 250px; }
-  .login-image-panel::before { inset: 12px; }
-  .login-image-caption { right: 28px; bottom: 32px; left: 28px; }
-  .login-image-caption h2 { font-size: 1.45rem; }
 }
