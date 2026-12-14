@@ -272,6 +272,49 @@
   padding-top: 4px;
 }
 
+.exportacao-abas {
+  display: flex;
+  gap: 6px;
+  margin: 20px 0 -8px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #f5f6f8;
+}
+
+.exportacao-abas button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color .16s, background .16s, box-shadow .16s;
+}
+
+.exportacao-abas button.ativa {
+  border-color: rgba(196, 164, 58, .35);
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(27, 35, 45, .08);
+}
+
+.exportacao-abas button:focus-visible {
+  outline: 3px solid rgba(212, 175, 55, .28);
+  outline-offset: 2px;
+}
+
+.exportacao-graficos-ajuda {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
 .exportacao-opcao {
   display: flex;
   min-height: 54px;

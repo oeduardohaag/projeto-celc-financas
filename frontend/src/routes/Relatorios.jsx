@@ -23,6 +23,8 @@ const opcoesExportacao = [
   { id: 'detalhada', nome: 'Tabela detalhada de lançamentos' },
   { id: 'abertas', nome: 'Lista de contas pendentes e atrasadas' },
   { id: 'maiores', nome: 'Maiores movimentações' },
+  { id: 'grafico_receitas', nome: 'Distribuição de receitas por categoria' },
+  { id: 'grafico_despesas', nome: 'Distribuição de despesas por categoria' },
 ]
 
 const filtrosExportacao = {
@@ -52,6 +54,7 @@ function Relatorios() {
   const [contas, setContas] = useState([])
   const [membros, setMembros] = useState([])
   const [carregando, setCarregando] = useState(false)
+  const [abaExportacao, setAbaExportacao] = useState('informacoes')
   const exportacao = useExportacaoRelatorio(contas)
   const {
     modalExportacao, setModalExportacao, tituloExportacao, setTituloExportacao,
@@ -354,16 +357,33 @@ function Relatorios() {
                 <label className="exportacao-check exportacao-privacidade"><input type="checkbox" checked={ocultarMembros} onChange={(evento) => setOcultarMembros(evento.target.checked)} /> Ocultar nomes de membros nas movimentações</label>
               </fieldset>
 
-              <fieldset className="exportacao-fieldset">
+              <div className="exportacao-abas" role="tablist" aria-label="Conteúdo do relatório">
+                <button type="button" role="tab" id="aba-informacoes" aria-selected={abaExportacao === 'informacoes'} aria-controls="painel-informacoes"
+                  className={abaExportacao === 'informacoes' ? 'ativa' : ''} onClick={() => setAbaExportacao('informacoes')}>Informações</button>
+                <button type="button" role="tab" id="aba-graficos" aria-selected={abaExportacao === 'graficos'} aria-controls="painel-graficos"
+                  className={abaExportacao === 'graficos' ? 'ativa' : ''} onClick={() => setAbaExportacao('graficos')}>Gráficos</button>
+              </div>
+
+              {abaExportacao === 'informacoes' ? <fieldset className="exportacao-fieldset" role="tabpanel" id="painel-informacoes" aria-labelledby="aba-informacoes">
                 <legend>Informações financeiras <span>*</span></legend>
                 <div className="exportacao-informacoes">
-                  {opcoesExportacao.map((opcao) => <label className={`exportacao-opcao${informacoesExportacao.includes(opcao.id) ? ' selecionada' : ''}`} key={opcao.id}>
+                  {opcoesExportacao.filter((opcao) => !opcao.id.startsWith('grafico_')).map((opcao) => <label className={`exportacao-opcao${informacoesExportacao.includes(opcao.id) ? ' selecionada' : ''}`} key={opcao.id}>
                     <input type="checkbox" checked={informacoesExportacao.includes(opcao.id)}
                       onChange={() => setInformacoesExportacao((atual) => atual.includes(opcao.id) ? atual.filter((id) => id !== opcao.id) : [...atual, opcao.id])} />
                     <span>{opcao.nome}</span>
                   </label>)}
                 </div>
-              </fieldset>
+              </fieldset> : <fieldset className="exportacao-fieldset" role="tabpanel" id="painel-graficos" aria-labelledby="aba-graficos">
+                <legend>Gráficos de distribuição</legend>
+                <p className="exportacao-graficos-ajuda">Escolha quais gráficos de pizza incluir no relatório. Os totais respeitam o período e os filtros definidos acima.</p>
+                <div className="exportacao-informacoes">
+                  {opcoesExportacao.filter((opcao) => opcao.id.startsWith('grafico_')).map((opcao) => <label className={`exportacao-opcao${informacoesExportacao.includes(opcao.id) ? ' selecionada' : ''}`} key={opcao.id}>
+                    <input type="checkbox" checked={informacoesExportacao.includes(opcao.id)}
+                      onChange={() => setInformacoesExportacao((atual) => atual.includes(opcao.id) ? atual.filter((id) => id !== opcao.id) : [...atual, opcao.id])} />
+                    <span>{opcao.nome}</span>
+                  </label>)}
+                </div>
+              </fieldset>}
 
               {informacoesExportacao.includes('saldos') && <p className="exportacao-nota">Saldos refletem a posição atual configurada no sistema, pois não há histórico de saldo por período.</p>}
               {erroExportacao && <p className="exportacao-erro" role="alert">{erroExportacao}</p>}

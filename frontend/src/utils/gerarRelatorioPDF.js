@@ -59,6 +59,77 @@ export function gerarRelatorioPDF({ titulo, dataInicio, dataFim, filtros, inform
     cursorY += 5
   }
 
+  const graficoPizza = (nome, classificacao) => {
+    const itens = filtradas.filter((conta) => conta.classificacao === classificacao)
+    const grupos = new Map()
+    itens.forEach((conta) => {
+      const categoria = conta.categoria || 'Sem categoria'
+      grupos.set(categoria, (grupos.get(categoria) || 0) + Math.abs(Number(conta.valor) || 0))
+    })
+    const dados = [...grupos.entries()].map(([categoria, valor]) => ({ categoria, valor })).sort((a, b) => b.valor - a.valor)
+    const total = dados.reduce((soma, item) => soma + item.valor, 0)
+    const altura = Math.max(58, Math.min(dados.length, 9) * 6 + 12)
+
+    if (cursorY + altura > pageHeight - margin.bottom - 5) {
+      doc.addPage()
+      cursorY = margin.top
+    }
+    secao(nome)
+
+    if (!dados.length || total <= 0) {
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(9)
+      doc.setTextColor(110, 120, 132)
+      doc.text('Sem lançamentos para exibir com os filtros selecionados.', margin.left, cursorY + 8)
+      cursorY += 20
+      return
+    }
+
+    const cores = [[212, 175, 55], [46, 125, 82], [57, 106, 168], [190, 92, 65], [126, 87, 194], [31, 142, 150], [205, 132, 34], [103, 117, 130], [168, 69, 101]]
+    const centroX = margin.left + 27
+    const centroY = cursorY + 28
+    const raio = 22
+    let anguloInicial = -Math.PI / 2
+    dados.forEach((item, indice) => {
+      const anguloFinal = anguloInicial + (item.valor / total) * Math.PI * 2
+      const cor = cores[indice % cores.length]
+      doc.setFillColor(...cor)
+      const passos = Math.max(1, Math.ceil((anguloFinal - anguloInicial) / (Math.PI / 24)))
+      for (let passo = 0; passo < passos; passo += 1) {
+        const inicio = anguloInicial + (anguloFinal - anguloInicial) * passo / passos
+        const fim = anguloInicial + (anguloFinal - anguloInicial) * (passo + 1) / passos
+        doc.triangle(
+          centroX, centroY,
+          centroX + Math.cos(inicio) * raio, centroY + Math.sin(inicio) * raio,
+          centroX + Math.cos(fim) * raio, centroY + Math.sin(fim) * raio,
+          'F',
+        )
+      }
+      anguloInicial = anguloFinal
+    })
+
+    const legendaX = margin.left + 58
+    dados.slice(0, 9).forEach((item, indice) => {
+      const y = cursorY + 8 + indice * 6
+      const cor = cores[indice % cores.length]
+      doc.setFillColor(...cor)
+      doc.roundedRect(legendaX, y - 2.7, 3.2, 3.2, .6, .6, 'F')
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(8)
+      doc.setTextColor(42, 48, 56)
+      const percentual = `${(item.valor / total * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
+      doc.text(texto(item.categoria), legendaX + 5, y, { maxWidth: 61 })
+      doc.text(percentual, pageWidth - margin.right - 28, y, { align: 'right' })
+      doc.text(formatarMoeda(item.valor), pageWidth - margin.right, y, { align: 'right' })
+    })
+    if (dados.length > 9) {
+      doc.setFontSize(7)
+      doc.setTextColor(110, 120, 132)
+      doc.text(`Mais ${dados.length - 9} categorias incluídas no total.`, legendaX + 5, cursorY + 8 + 9 * 6)
+    }
+    cursorY += altura + 3
+  }
+
   const soma = (itens) => itens.reduce((total, conta) => total + (Number(conta.valor) || 0), 0)
   const filtradas = contas.filter((conta) => {
     const data = String(conta.data_vencimento || conta.data_pgto || '').slice(0, 10)
@@ -179,6 +250,14 @@ export function gerarRelatorioPDF({ titulo, dataInicio, dataFim, filtros, inform
       const itens = filtradas.filter((c) => (c.status_conta || c.status) === status)
       return [status, String(itens.length), formatarMoeda(soma(itens))]
     }), { columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } } })
+  }
+
+  if (informacoes.includes('grafico_receitas')) {
+    graficoPizza('Distribuição de receitas por categoria', 'Receita')
+  }
+
+  if (informacoes.includes('grafico_despesas')) {
+    graficoPizza('Distribuição de despesas por categoria', 'Despesa')
   }
 
   const linhasLancamento = (itens, ocultarNomes = false) => itens.map((c) => [
