@@ -48,15 +48,16 @@ export function useExportacaoRelatorio(contas) {
     setExportacaoConcluida(false)
     let progressoTimer
     try {
-      progressoTimer = window.setInterval(() => setProgressoPDF((atual) => Math.min(atual + 3, 88)), 32)
-      await new Promise((resolver) => window.setTimeout(resolver, 980))
+      progressoTimer = window.setInterval(() => setProgressoPDF((atual) => Math.min(atual + 1, 100)), 10)
+      await new Promise((resolver) => window.setTimeout(resolver, 1000))
+      window.clearInterval(progressoTimer)
+      setProgressoPDF(100)
+      await new Promise((resolver) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolver)))
       gerarRelatorioPDF({
         titulo, dataInicio: dataInicioExportacao, dataFim: dataFimExportacao,
         filtros: { ...selecaoFiltrosExportacao, ocultarMembros },
         informacoes: informacoesExportacao, contas, saldos: saldosAtuais,
       })
-      window.clearInterval(progressoTimer)
-      setProgressoPDF(100)
       setExportacaoConcluida(true)
     } catch (erro) {
       console.error('Erro ao gerar relatório PDF:', erro)

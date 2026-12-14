@@ -147,15 +147,12 @@
   padding: 22px 28px 26px;
 }
 
-.exportacao-form-concluida { filter: blur(3px); opacity: .52; pointer-events: none; user-select: none; }
 .pdf-gerar-button { position: relative; isolation: isolate; overflow: hidden; }
-.pdf-gerar-progresso { position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--pdf-progresso, 0%); border-radius: inherit; background: linear-gradient(135deg, #f3d97a, #d4af37); transition: width .08s linear; }
-.pdf-gerar-button[aria-busy="true"] .pdf-gerar-progresso { background: linear-gradient(135deg, #f3d97a, #d4af37); }
-.pdf-gerar-texto { position: relative; z-index: 1; }
-.exportacao-sucesso { position: absolute; z-index: 6; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px; border-radius: inherit; background: rgba(255, 255, 255, .7); backdrop-filter: blur(5px); text-align: center; }
-.exportacao-sucesso-check { display: grid; width: 78px; height: 78px; place-items: center; border-radius: 50%; background: #16a34a; color: #fff; box-shadow: 0 10px 28px rgba(22, 163, 74, .25); }
-.exportacao-sucesso h3 { margin: 6px 0 0; color: #166534; font-size: 1.2rem; }
-.exportacao-sucesso p { max-width: 380px; margin: 0 0 8px; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+.pdf-gerar-progresso { position: absolute; z-index: 0; inset: 0 auto 0 0; width: var(--pdf-progresso, 0%); border-radius: inherit; background: #16a34a; transition: width .01s linear; }
+.pdf-gerar-texto,
+.pdf-gerar-check { position: relative; z-index: 1; }
+.pdf-gerar-check { display: grid; width: 24px; height: 24px; place-items: center; color: #fff; }
+.pdf-gerar-button.pdf-gerado { border-color: #15803d; background: #16a34a; color: #fff; opacity: 1; cursor: default; }
 
 .exportacao-campo {
   display: flex;

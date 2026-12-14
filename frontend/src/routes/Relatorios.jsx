@@ -316,7 +316,7 @@ function Relatorios() {
                 <button type="button" className="exportacao-fechar" aria-label="Fechar" onClick={() => setModalExportacao(false)} disabled={gerandoPDF}>×</button>
               </header>
 
-              <form className={`exportacao-form${exportacaoConcluida ? ' exportacao-form-concluida' : ''}`} onSubmit={exportarPDF}>
+              <form className="exportacao-form" onSubmit={exportarPDF}>
                 <div className="exportacao-campo">
                   <label htmlFor="pdf-titulo">Título do relatório <span>*</span></label>
                   <input id="pdf-titulo" type="text" maxLength="100" required value={tituloExportacao}
@@ -403,24 +403,21 @@ function Relatorios() {
                     disabled={gerandoPDF}>
                     Cancelar
                   </button>
-                  <button type="submit" className="relatorios-exportar-button pdf-gerar-button"
+                  <button type="submit" className={`relatorios-exportar-button pdf-gerar-button${exportacaoConcluida ? ' pdf-gerado' : ''}`}
                     disabled={gerandoPDF || exportacaoConcluida}
                     aria-busy={gerandoPDF}
+                    aria-label={exportacaoConcluida ? 'PDF gerado com sucesso' : undefined}
                     style={{ '--pdf-progresso': `${progressoPDF}%` }}
                   >
                     <span className="pdf-gerar-progresso" aria-hidden="true" />
-                    <span className="pdf-gerar-texto">{gerandoPDF ? `Gerando PDF... ${progressoPDF}%` : exportacaoConcluida ? 'PDF pronto' : 'Gerar PDF'}</span>
+                    <AnimatePresence mode="wait" initial={false}>
+                      {exportacaoConcluida
+                        ? <motion.span key="pdf-check" className="pdf-gerar-check" initial={{ opacity: 0, scale: .72 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .8 }} transition={{ duration: .18 }}><Check size={20} strokeWidth={3} /></motion.span>
+                        : <motion.span key="pdf-label" className="pdf-gerar-texto" initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: .14 }}>{gerandoPDF ? `Gerando PDF... ${progressoPDF}%` : 'Gerar PDF'}</motion.span>}
+                    </AnimatePresence>
                   </button>
                 </footer>
               </form>
-              <AnimatePresence>
-                {exportacaoConcluida && <motion.div className="exportacao-sucesso" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} role="status" aria-live="polite">
-                  <motion.div className="exportacao-sucesso-check" initial={{ scale: .55 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }}><Check size={34} strokeWidth={3} /></motion.div>
-                  <h3>Relatório pronto</h3>
-                  <p>O download do PDF foi iniciado. Confira os downloads do navegador para abrir ou salvar o arquivo.</p>
-                  <button type="button" className="relatorios-exportar-button" onClick={() => setModalExportacao(false)}>Concluir</button>
-                </motion.div>}
-              </AnimatePresence>
             </section>
           </ModalBase>
         )}
