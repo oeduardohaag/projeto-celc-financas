@@ -304,108 +304,126 @@ function Relatorios() {
       </section>
 
       <AnimatePresence>
-      {modalExportacao && (
-        <ModalBase className="exportacao-overlay" onClose={() => setModalExportacao(false)}>
-          <section className="exportacao-modal" role="dialog" aria-modal="true" aria-labelledby="exportacao-titulo">
-            <header className="exportacao-modal-header">
-              <div>
-                <span className="page-label">DOCUMENTO FINANCEIRO</span>
-                <h2 id="exportacao-titulo">Exportar relatório em PDF</h2>
-                <p>Defina o período, os filtros e as informações do documento.</p>
-              </div>
-              <button type="button" className="exportacao-fechar" aria-label="Fechar" onClick={() => setModalExportacao(false)} disabled={gerandoPDF}>×</button>
-            </header>
-
-            <form className={`exportacao-form${exportacaoConcluida ? ' exportacao-form-concluida' : ''}`} onSubmit={exportarPDF}>
-              <div className="exportacao-campo">
-                <label htmlFor="pdf-titulo">Título do relatório <span>*</span></label>
-                <input id="pdf-titulo" type="text" maxLength="100" required value={tituloExportacao}
-                  onChange={(evento) => setTituloExportacao(evento.target.value)} placeholder="Ex.: Prestação de Contas — Membros" />
-              </div>
-
-              <fieldset className="exportacao-fieldset">
-                <legend>Período de referência</legend>
-                <div className="exportacao-grade exportacao-grade-datas">
-                  <div className="exportacao-campo"><label htmlFor="pdf-data-inicio">Data de início</label><input id="pdf-data-inicio" type="date" value={dataInicioExportacao} onChange={(evento) => setDataInicioExportacao(evento.target.value)} /></div>
-                  <div className="exportacao-campo"><label htmlFor="pdf-data-fim">Data de fim</label><input id="pdf-data-fim" type="date" min={dataInicioExportacao || undefined} value={dataFimExportacao} onChange={(evento) => setDataFimExportacao(evento.target.value)} /></div>
+        {modalExportacao && (
+          <ModalBase className="exportacao-overlay" onClose={() => setModalExportacao(false)}>
+            <section className="exportacao-modal" role="dialog" aria-modal="true" aria-labelledby="exportacao-titulo">
+              <header className="exportacao-modal-header">
+                <div>
+                  <span className="page-label">DOCUMENTO FINANCEIRO</span>
+                  <h2 id="exportacao-titulo">Exportar relatório em PDF</h2>
+                  <p>Defina o período, os filtros e as informações do documento.</p>
                 </div>
-                <small>Deixe uma ou ambas as datas em branco para ampliar todos os registros do sistema.</small>
-              </fieldset>
+                <button type="button" className="exportacao-fechar" aria-label="Fechar" onClick={() => setModalExportacao(false)} disabled={gerandoPDF}>×</button>
+              </header>
 
-              <fieldset className="exportacao-fieldset">
-                <legend>Filtros de dados <span className="exportacao-opcional">(opcionais)</span></legend>
-                <div className="exportacao-grade">
-                  {Object.entries(filtrosExportacao).map(([chave, opcoes]) => {
-                    const rotulos = { classificacao: 'Tipo / classificação', categorias: 'Categorias', status: 'Status', metodo: 'Forma de pagamento', origem: 'Origem' }
-                    return <div className="exportacao-campo" key={chave}>
-                      <span className="exportacao-filtro-titulo">{rotulos[chave]}</span>
-                      <div className="exportacao-opcoes-filtro">
-                        {opcoes.map((opcao) => <label className={`exportacao-opcao${selecaoFiltrosExportacao[chave].includes(opcao) ? ' selecionada' : ''}`} key={opcao}>
-                          <input type="checkbox" checked={selecaoFiltrosExportacao[chave].includes(opcao)}
-                            onChange={() => setSelecaoFiltrosExportacao((atual) => ({
-                              ...atual,
-                              [chave]: atual[chave].includes(opcao)
-                                ? atual[chave].filter((valorSelecionado) => valorSelecionado !== opcao)
-                                : [...atual[chave], opcao],
-                            }))} />
-                          <span>{opcao}</span>
-                        </label>)}
+              <form className={`exportacao-form${exportacaoConcluida ? ' exportacao-form-concluida' : ''}`} onSubmit={exportarPDF}>
+                <div className="exportacao-campo">
+                  <label htmlFor="pdf-titulo">Título do relatório <span>*</span></label>
+                  <input id="pdf-titulo" type="text" maxLength="100" required value={tituloExportacao}
+                    onChange={(evento) => setTituloExportacao(evento.target.value)} placeholder="Ex.: Prestação de Contas — Membros" />
+                </div>
+
+                <fieldset className="exportacao-fieldset">
+                  <legend>Período de referência</legend>
+                  <div className="exportacao-grade exportacao-grade-datas">
+                    <div className="exportacao-campo"><label htmlFor="pdf-data-inicio">Data de início</label><input id="pdf-data-inicio" type="date" value={dataInicioExportacao} onChange={(evento) => setDataInicioExportacao(evento.target.value)} /></div>
+                    <div className="exportacao-campo"><label htmlFor="pdf-data-fim">Data de fim</label><input id="pdf-data-fim" type="date" min={dataInicioExportacao || undefined} value={dataFimExportacao} onChange={(evento) => setDataFimExportacao(evento.target.value)} /></div>
+                  </div>
+                  <small>Deixe uma ou ambas as datas em branco para ampliar todos os registros do sistema.</small>
+                </fieldset>
+
+                <fieldset className="exportacao-fieldset">
+                  <legend>Filtros de dados <span className="exportacao-opcional">(opcionais)</span></legend>
+                  <div className="exportacao-grade">
+                    {Object.entries(filtrosExportacao).map(([chave, opcoes]) => {
+                      const rotulos = { classificacao: 'Tipo / classificação', categorias: 'Categorias', status: 'Status', metodo: 'Forma de pagamento', origem: 'Origem' }
+                      return <div className="exportacao-campo" key={chave}>
+                        <span className="exportacao-filtro-titulo">{rotulos[chave]}</span>
+                        <div className="exportacao-opcoes-filtro">
+                          {opcoes.map((opcao) => <label className={`exportacao-opcao${selecaoFiltrosExportacao[chave].includes(opcao) ? ' selecionada' : ''}`} key={opcao}>
+                            <input type="checkbox" checked={selecaoFiltrosExportacao[chave].includes(opcao)}
+                              onChange={() => setSelecaoFiltrosExportacao((atual) => ({
+                                ...atual,
+                                [chave]: atual[chave].includes(opcao)
+                                  ? atual[chave].filter((valorSelecionado) => valorSelecionado !== opcao)
+                                  : [...atual[chave], opcao],
+                              }))} />
+                            <span>{opcao}</span>
+                          </label>)}
+                        </div>
                       </div>
-                    </div>
-                  })}
-                </div>
-                <label className="exportacao-check exportacao-privacidade"><input type="checkbox" checked={ocultarMembros} onChange={(evento) => setOcultarMembros(evento.target.checked)} /> Ocultar nomes de membros nas movimentações</label>
-              </fieldset>
+                    })}
+                  </div>
+                  <label className="exportacao-check exportacao-privacidade"><input type="checkbox" checked={ocultarMembros} onChange={(evento) => setOcultarMembros(evento.target.checked)} /> Ocultar nomes de membros nas movimentações</label>
+                </fieldset>
 
-              <div className="exportacao-abas" role="tablist" aria-label="Conteúdo do relatório">
-                <button type="button" role="tab" id="aba-informacoes" aria-selected={abaExportacao === 'informacoes'} aria-controls="painel-informacoes"
-                  className={abaExportacao === 'informacoes' ? 'ativa' : ''} onClick={() => setAbaExportacao('informacoes')}>Informações</button>
-                <button type="button" role="tab" id="aba-graficos" aria-selected={abaExportacao === 'graficos'} aria-controls="painel-graficos"
-                  className={abaExportacao === 'graficos' ? 'ativa' : ''} onClick={() => setAbaExportacao('graficos')}>Gráficos</button>
-              </div>
-
-              {abaExportacao === 'informacoes' ? <fieldset className="exportacao-fieldset" role="tabpanel" id="painel-informacoes" aria-labelledby="aba-informacoes">
-                <legend>Informações financeiras <span>*</span></legend>
-                <div className="exportacao-informacoes">
-                  {opcoesExportacao.filter((opcao) => !opcao.id.startsWith('grafico_')).map((opcao) => <label className={`exportacao-opcao${informacoesExportacao.includes(opcao.id) ? ' selecionada' : ''}`} key={opcao.id}>
-                    <input type="checkbox" checked={informacoesExportacao.includes(opcao.id)}
-                      onChange={() => setInformacoesExportacao((atual) => atual.includes(opcao.id) ? atual.filter((id) => id !== opcao.id) : [...atual, opcao.id])} />
-                    <span>{opcao.nome}</span>
-                  </label>)}
+                <div className="exportacao-abas" role="tablist" aria-label="Conteúdo do relatório">
+                  <button type="button" role="tab" id="aba-informacoes" aria-selected={abaExportacao === 'informacoes'} aria-controls="painel-informacoes"
+                    className={abaExportacao === 'informacoes' ? 'ativa' : ''} onClick={() => setAbaExportacao('informacoes')}>Informações</button>
+                  <button type="button" role="tab" id="aba-graficos" aria-selected={abaExportacao === 'graficos'} aria-controls="painel-graficos"
+                    className={abaExportacao === 'graficos' ? 'ativa' : ''} onClick={() => setAbaExportacao('graficos')}>Gráficos</button>
                 </div>
-              </fieldset> : <fieldset className="exportacao-fieldset" role="tabpanel" id="painel-graficos" aria-labelledby="aba-graficos">
-                <legend>Gráficos de distribuição</legend>
-                <p className="exportacao-graficos-ajuda">Escolha quais gráficos de pizza incluir no relatório. Os totais respeitam o período e os filtros definidos acima.</p>
-                <div className="exportacao-informacoes">
-                  {opcoesExportacao.filter((opcao) => opcao.id.startsWith('grafico_')).map((opcao) => <label className={`exportacao-opcao${informacoesExportacao.includes(opcao.id) ? ' selecionada' : ''}`} key={opcao.id}>
-                    <input type="checkbox" checked={informacoesExportacao.includes(opcao.id)}
-                      onChange={() => setInformacoesExportacao((atual) => atual.includes(opcao.id) ? atual.filter((id) => id !== opcao.id) : [...atual, opcao.id])} />
-                    <span>{opcao.nome}</span>
-                  </label>)}
-                </div>
-              </fieldset>}
 
-              {informacoesExportacao.includes('saldos') && <p className="exportacao-nota">Saldos refletem a posição atual configurada no sistema, pois não há histórico de saldo por período.</p>}
-              {erroExportacao && <p className="exportacao-erro" role="alert">{erroExportacao}</p>}
-              <footer className="exportacao-acoes">
-                <button type="button" className="exportacao-cancelar" onClick={() => setModalExportacao(false)} disabled={gerandoPDF}>Cancelar</button>
-                <button type="submit" className="relatorios-exportar-button pdf-gerar-button" disabled={gerandoPDF || exportacaoConcluida} aria-busy={gerandoPDF} style={{ '--pdf-progresso': `${progressoPDF}%` }}>
-                  <span className="pdf-gerar-progresso" aria-hidden="true" />
-                  <span className="pdf-gerar-texto">{gerandoPDF ? `Gerando PDF... ${progressoPDF}%` : exportacaoConcluida ? 'PDF pronto' : 'Gerar PDF'}</span>
-                </button>
-              </footer>
-            </form>
-            <AnimatePresence>
-              {exportacaoConcluida && <motion.div className="exportacao-sucesso" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} role="status" aria-live="polite">
-                <motion.div className="exportacao-sucesso-check" initial={{ scale: .55 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }}><Check size={34} strokeWidth={3} /></motion.div>
-                <h3>Relatório pronto</h3>
-                <p>O download do PDF foi iniciado. Confira os downloads do navegador para abrir ou salvar o arquivo.</p>
-                <button type="button" className="relatorios-exportar-button" onClick={() => setModalExportacao(false)}>Concluir</button>
-              </motion.div>}
-            </AnimatePresence>
-          </section>
-        </ModalBase>
-      )}
+                {abaExportacao === 'informacoes' ? <fieldset className="exportacao-fieldset" role="tabpanel" id="painel-informacoes" aria-labelledby="aba-informacoes">
+                  <legend>Informações financeiras <span>*</span></legend>
+                  <div className="exportacao-informacoes">
+                    {opcoesExportacao.filter((opcao) => !opcao.id.startsWith('grafico_')).map((opcao) => <label className={`exportacao-opcao${informacoesExportacao.includes(opcao.id) ? ' selecionada' : ''}`} key={opcao.id}>
+                      <input type="checkbox" checked={informacoesExportacao.includes(opcao.id)}
+                        onChange={() => setInformacoesExportacao((atual) => atual.includes(opcao.id) ? atual.filter((id) => id !== opcao.id) : [...atual, opcao.id])} />
+                      <span>{opcao.nome}</span>
+                    </label>)}
+                  </div>
+                </fieldset> : <fieldset className="exportacao-fieldset" role="tabpanel" id="painel-graficos" aria-labelledby="aba-graficos">
+                  <legend>
+                    Gráficos de distribuição
+                  </legend>
+                  <p className="exportacao-graficos-ajuda">
+                    Escolha quais gráficos de pizza incluir no relatório. Os totais respeitam o período e os filtros definidos acima.
+                  </p>
+                  <div className="exportacao-informacoes">
+                    {opcoesExportacao.filter((opcao) => opcao.id.startsWith('grafico_')).map((opcao) => <label className={`exportacao-opcao${informacoesExportacao.includes(opcao.id) ? ' selecionada' : ''}`} key={opcao.id}>
+                      <input type="checkbox" checked={informacoesExportacao.includes(opcao.id)}
+                        onChange={() => setInformacoesExportacao((atual) => atual.includes(opcao.id) ? atual.filter((id) => id !== opcao.id) : [...atual, opcao.id])} />
+                      <span>{opcao.nome}</span>
+                    </label>)}
+                  </div>
+                </fieldset>}
+
+                {informacoesExportacao.includes('saldos') &&
+                  <p className="exportacao-nota">
+                    Saldos refletem a posição atual configurada no sistema, pois não há histórico de saldo por período.
+                  </p>}
+                {erroExportacao &&
+                  <p className="exportacao-erro" role="alert">
+                    {erroExportacao}
+                  </p>}
+                <footer className="exportacao-acoes">
+                  <button type="button" className="exportacao-cancelar"
+                    onClick={() => setModalExportacao(false)}
+                    disabled={gerandoPDF}>
+                    Cancelar
+                  </button>
+                  <button type="submit" className="relatorios-exportar-button pdf-gerar-button"
+                    disabled={gerandoPDF || exportacaoConcluida}
+                    aria-busy={gerandoPDF}
+                    style={{ '--pdf-progresso': `${progressoPDF}%` }}
+                  >
+                    <span className="pdf-gerar-progresso" aria-hidden="true" />
+                    <span className="pdf-gerar-texto">{gerandoPDF ? `Gerando PDF... ${progressoPDF}%` : exportacaoConcluida ? 'PDF pronto' : 'Gerar PDF'}</span>
+                  </button>
+                </footer>
+              </form>
+              <AnimatePresence>
+                {exportacaoConcluida && <motion.div className="exportacao-sucesso" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} role="status" aria-live="polite">
+                  <motion.div className="exportacao-sucesso-check" initial={{ scale: .55 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }}><Check size={34} strokeWidth={3} /></motion.div>
+                  <h3>Relatório pronto</h3>
+                  <p>O download do PDF foi iniciado. Confira os downloads do navegador para abrir ou salvar o arquivo.</p>
+                  <button type="button" className="relatorios-exportar-button" onClick={() => setModalExportacao(false)}>Concluir</button>
+                </motion.div>}
+              </AnimatePresence>
+            </section>
+          </ModalBase>
+        )}
       </AnimatePresence>
 
       <section className="relatorios-section">
@@ -419,7 +437,7 @@ function Relatorios() {
 
           <article className="relatorios-card">
             <p>Total de despesas</p>
-            <h3 className={(totalDespesas*-1) > 0 ? 'valor-positivo' : (totalDespesas*-1) < 0 ? 'valor-negativo' : ''}><NumeroAnimado valor={totalDespesas * -1} formatar={formatarMoeda} /></h3>
+            <h3 className={(totalDespesas * -1) > 0 ? 'valor-positivo' : (totalDespesas * -1) < 0 ? 'valor-negativo' : ''}><NumeroAnimado valor={totalDespesas * -1} formatar={formatarMoeda} /></h3>
             <small>Saídas pagas filtradas</small>
           </article>
 
