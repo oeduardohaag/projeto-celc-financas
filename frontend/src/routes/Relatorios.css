@@ -91,6 +91,7 @@
 }
 
 .exportacao-modal {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: min(820px, 100%);
@@ -153,6 +154,10 @@
 .pdf-gerar-check { position: relative; z-index: 1; }
 .pdf-gerar-check { display: grid; width: 24px; height: 24px; place-items: center; color: #fff; }
 .pdf-gerar-button.pdf-gerado { border-color: #15803d; background: #16a34a; color: #fff; opacity: 1; cursor: default; }
+.exportacao-sucesso-overlay { position: absolute; z-index: 6; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; border-radius: inherit; background: #fff; }
+.exportacao-sucesso-icone { display: grid; width: 96px; height: 96px; place-items: center; border: 3px solid #16a34a; border-radius: 50%; background: #f0fdf4; color: #16a34a; }
+.exportacao-sucesso-icone span { display: grid; place-items: center; }
+.exportacao-sucesso-overlay p { margin: 0; color: #166534; font-size: 1rem; font-weight: 700; }
 
 .exportacao-campo {
   display: flex;

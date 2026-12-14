@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import api from '../services/api'
 import { gerarRelatorioPDF } from '../utils/gerarRelatorioPDF'
 
@@ -17,8 +17,12 @@ export function useExportacaoRelatorio(contas) {
   const [gerandoPDF, setGerandoPDF] = useState(false)
   const [progressoPDF, setProgressoPDF] = useState(0)
   const [exportacaoConcluida, setExportacaoConcluida] = useState(false)
+  const fecharSucessoTimer = useRef(null)
+
+  useEffect(() => () => window.clearTimeout(fecharSucessoTimer.current), [])
 
   async function abrirExportacao() {
+    window.clearTimeout(fecharSucessoTimer.current)
     setErroExportacao('')
     setProgressoPDF(0)
     setExportacaoConcluida(false)
@@ -59,6 +63,7 @@ export function useExportacaoRelatorio(contas) {
         informacoes: informacoesExportacao, contas, saldos: saldosAtuais,
       })
       setExportacaoConcluida(true)
+      fecharSucessoTimer.current = window.setTimeout(() => setModalExportacao(false), 1700)
     } catch (erro) {
       console.error('Erro ao gerar relatório PDF:', erro)
       setErroExportacao('Não foi possível gerar o PDF. Tente novamente.')

@@ -418,6 +418,22 @@ function Relatorios() {
                   </button>
                 </footer>
               </form>
+              <AnimatePresence>
+                {exportacaoConcluida && <motion.div className="exportacao-sucesso-overlay"
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }}
+                  role="status" aria-live="polite">
+                  <motion.div className="exportacao-sucesso-icone"
+                    initial={{ scale: .55, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 20 }}>
+                    <motion.span initial={{ scale: .55, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: .16, duration: .2 }}>
+                      <Check size={42} strokeWidth={3} />
+                    </motion.span>
+                  </motion.div>
+                  <motion.p initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .22, duration: .2 }}>
+                    Relatório pronto
+                  </motion.p>
+                </motion.div>}
+              </AnimatePresence>
             </section>
           </ModalBase>
         )}
