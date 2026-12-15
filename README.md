@@ -1,194 +1,144 @@
 # CELC Finanças
 
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-c9a227)
+![Projeto concluído](https://img.shields.io/badge/status-projeto%20conclu%C3%ADdo-218838)
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-316192?logo=postgresql&logoColor=white)
 
-Sistema web de gestão financeira da **Comunidade Evangélica Luterana de Criciúma (CELC)**. A aplicação reúne cadastro de membros, controle de receitas e despesas, consulta de saldos e ferramentas de análise para apoiar as rotinas administrativas da comunidade.
+**CELC Finanças** é um sistema web de gestão financeira e cadastral desenvolvido para a **Comunidade Evangélica Luterana de Criciúma (CELC)**. A plataforma reúne em um só lugar o controle de receitas e despesas, o cadastro de membros, o acompanhamento de saldos e a geração de informações para consulta e prestação de contas.
 
-O projeto está em desenvolvimento. Consulte a seção de banco de dados antes de preparar um ambiente novo: o arquivo SQL incluído ainda precisa ser alinhado ao modelo usado pelo backend.
+O projeto foi concluído com foco nas rotinas de uma organização comunitária: registrar movimentações com clareza, encontrar informações rapidamente e apoiar decisões financeiras com dados organizados.
 
-## Funcionalidades
+## Visão geral
 
-- **Contas:** cadastro, edição, exclusão, vínculo opcional com membros, atualização de status, filtros e paginação.
-- **Importação em lote:** leitura de planilhas `.xlsx` e `.csv`, com resultado individual por linha e indicação de erros. O arquivo enviado pode ter até 5 MB.
-- **Membros:** cadastro e manutenção de dados, incluindo validação de CPF e informações cadastrais.
-- **Saldos e configurações:** consulta de saldos em banco e dinheiro, valores iniciais e meta de arrecadação.
-- **Gráficos:** comparação mensal de receitas e despesas e distribuição por categoria, com filtros de período e origem.
-- **Relatórios:** consulta de movimentações e exportação de PDF com período, filtros, informações selecionadas e gráficos de distribuição.
-- **Acesso protegido:** login com sessão em cookie HTTP-only, opção “Lembrar de mim” e rotas privadas.
-- **Experiência responsiva:** navegação adaptada a dispositivos móveis, tabelas com rolagem horizontal e formulários em modais responsivos.
+O sistema conecta uma interface responsiva em React a uma API em Node.js e Express, que valida as operações e persiste os dados em PostgreSQL no Supabase. As áreas financeiras e cadastrais compartilham os mesmos registros, permitindo consultar lançamentos, associá-los a membros quando necessário e analisar resultados por período, categoria, status e origem.
 
-## Tecnologias
+### Objetivos
 
-| Camada | Tecnologias principais |
+- Centralizar as informações financeiras e cadastrais da CELC.
+- Organizar o acompanhamento de entradas, saídas, vencimentos e pagamentos.
+- Facilitar a consulta dos saldos em banco e em dinheiro.
+- Apoiar a análise e a prestação de contas por meio de gráficos e relatórios.
+- Reduzir tarefas repetitivas com filtros, paginação e importação de planilhas.
+
+## Módulos da aplicação
+
+| Módulo | O que oferece |
 | --- | --- |
-| Front-end | React 19, Vite 8, React Router, Axios, Recharts, Motion, Lucide React, jsPDF e jsPDF-AutoTable |
-| Back-end | Node.js, Express 5, PostgreSQL (`pg`), Zod, JWT, bcrypt, Multer e XLSX |
-| Banco de dados | PostgreSQL hospedado no Supabase |
-| Implantação | Configuração de serviços e rewrites para Vercel em `vercel.json` |
+| **Contas** | Cadastro, edição, consulta e remoção de receitas e despesas; filtros por classificação, categoria, forma de pagamento, status, origem e vencimento; atualização de status; paginação e vínculo opcional com membro. |
+| **Importação de contas** | Importação em lote de arquivos `.xlsx` e `.csv`, com validação linha a linha, retorno das contas criadas e indicação detalhada das linhas que precisam de correção. |
+| **Membros** | Cadastro e manutenção de dados pessoais e familiares, com validação de CPF, pesquisa e filtros cadastrais. |
+| **Gráficos** | Comparação mensal de receitas, despesas e meta de arrecadação; distribuição por categoria para receitas e despesas; filtros por ano e origem e opção entre data de pagamento e data de vencimento nos gráficos de distribuição. |
+| **Relatórios** | Resumos de receitas e despesas pagas, saldos, pendências, agrupamentos e listagens. A exportação em PDF permite selecionar o conteúdo, definir período e filtros e incluir os gráficos de distribuição. |
+| **Configurações** | Definição dos saldos iniciais em banco e dinheiro e da meta de arrecadação. |
+| **Acesso** | Autenticação da equipe responsável, sessão persistente opcional e proteção das áreas internas. |
 
-## Estrutura do repositório
+## Fluxos de uso
+
+### Registrar e acompanhar uma movimentação
+
+Uma conta registra nome, classificação, categoria, valor, forma de pagamento, status, origem e datas de vencimento e pagamento. O vínculo com um membro é opcional e pode ser atualizado depois do cadastro. Os filtros e a paginação ajudam a localizar lançamentos sem perder a leitura tabular.
+
+As categorias financeiras contempladas incluem dízimos, ofertas, transferências e despesas administrativas, de energia, limpeza, água e subsídio pastoral. Os status distinguem contas **Pagas**, **Pendentes** e **Atrasadas**.
+
+### Importar lançamentos de uma planilha
+
+A importação aceita arquivos `.xlsx` e `.csv` com cabeçalhos definidos pelo sistema. Valores monetários em formato brasileiro e datas `DD/MM/AAAA` são interpretados, assim como células de data nativas do Excel. Cada linha é validada de forma independente: registros válidos são importados mesmo quando outras linhas apresentam erros. As novas contas ficam disponíveis para revisão e edição, inclusive para associar membros.
+
+### Analisar receitas e despesas
+
+Os gráficos apresentam a evolução mensal das receitas e despesas e a distribuição das movimentações por categoria. O usuário pode filtrar ano e origem e alternar os gráficos de distribuição entre **Data de pagamento**, para consultar o realizado, e **Data de vencimento**, para acompanhar compromissos e previsão.
+
+### Gerar um relatório financeiro
+
+O relatório permite informar título, período, classificação, categorias, status, forma de pagamento e origem. Também permite ocultar nomes de membros. As seções financeiras e os gráficos de distribuição podem ser escolhidos antes de gerar um PDF com cabeçalho, rodapé, valores em reais, tabelas paginadas e resumo dos filtros aplicados.
+
+## Regras financeiras e dados
+
+O modelo de dados relaciona três áreas principais:
+
+- **Membros:** nome, CPF, data de nascimento, estado civil, sexo, telefone e quantidade de filhos.
+- **Contas:** classificação (`Receita` ou `Despesa`), categoria, valor, forma de pagamento, status, origem, datas e referência opcional a um membro.
+- **Configurações:** saldos iniciais de banco e dinheiro e meta de arrecadação.
+
+Os indicadores do resumo financeiro da tela de relatórios consideram apenas contas pagas: receitas, despesas e resultado líquido. Os saldos exibidos combinam os valores iniciais configurados com as movimentações pagas, separando dinheiro das demais formas de pagamento. Pendências e atrasos são apresentados como grupos próprios para não confundir valores em aberto com valores realizados.
+
+Na importação, uma conta pendente com vencimento anterior à data atual pode ser classificada como atrasada. Datas inválidas e valores incompatíveis são apontados na linha correspondente, sem cancelar as demais linhas válidas.
+
+## Interface e experiência de uso
+
+A interface segue a identidade visual da CELC, com uma paleta sóbria de tons escuros, dourados, verdes e neutros. O desenho privilegia leitura de valores, hierarquia clara e operações frequentes.
+
+- Layout responsivo para computadores e celulares, com navegação móvel inferior.
+- Tabelas preservam suas colunas e usam rolagem horizontal em telas estreitas.
+- Modais seguem uma estrutura consistente, com conteúdo rolável, ações claras e adaptação para folhas inferiores no celular.
+- Confirmações e resultados de operações usam diálogos visuais integrados à aplicação.
+- Transições curtas com `motion` dão retorno visual às mudanças de estado e respeitam preferência por movimento reduzido.
+- Valores monetários, saldos positivos ou negativos, datas e status recebem apresentação adequada à leitura financeira.
+
+## Arquitetura
+
+O código está separado em duas aplicações integradas:
 
 ```text
 .
 ├── backend/
-│   ├── src/
-│   │   ├── config/       # conexão com PostgreSQL
-│   │   ├── controllers/  # tratamento das requisições
-│   │   ├── middlewares/  # autenticação e controles HTTP
-│   │   ├── models/       # consultas e acesso a dados
-│   │   ├── routes/       # endpoints da API
-│   │   ├── schemas/      # validação dos dados
-│   │   └── services/     # regras de negócio e importação
-│   └── package.json
+│   └── src/
+│       ├── config/       # conexão com PostgreSQL
+│       ├── controllers/  # entrada e resposta HTTP
+│       ├── middlewares/  # autenticação e tratamento compartilhado
+│       ├── models/       # persistência e consultas
+│       ├── routes/       # endpoints da API
+│       ├── schemas/      # validações de dados
+│       └── services/    # regras de negócio e importação
 ├── frontend/
-│   ├── src/
-│   │   ├── components/   # layout e componentes reutilizáveis
-│   │   ├── hooks/        # estado e lógica compartilhada
-│   │   ├── routes/       # telas da aplicação
-│   │   ├── services/     # cliente HTTP
-│   │   └── utils/        # utilitários, incluindo exportação PDF
-│   └── package.json
+│   └── src/
+│       ├── components/   # layout, modais e controles reutilizáveis
+│       ├── hooks/        # estado e lógica compartilhada
+│       ├── routes/       # telas e áreas da aplicação
+│       ├── services/     # comunicação HTTP
+│       └── utils/        # formatação e geração de PDF
 ├── celc-financas.sql
 └── vercel.json
 ```
 
-## Requisitos
+O fluxo do backend segue as responsabilidades de rota, controller, service, model e schema: as rotas encaminham as requisições, os controllers coordenam as respostas, services concentram operações de negócio, models acessam o banco e schemas validam os dados recebidos. No front-end, as telas são organizadas por área funcional e compartilham componentes, hooks, serviços e utilitários.
 
-- Node.js **20.19 ou superior** (ou **22.12 ou superior**) e npm. Essas versões atendem ao Vite 8 usado no front-end.
-- Uma instância PostgreSQL. O projeto usa Supabase, mas o backend conecta via `DATABASE_URL` do PostgreSQL.
-- Um esquema de banco compatível com as consultas atuais do backend.
+### Tecnologias
 
-Confira a versão instalada:
+| Área | Tecnologias |
+| --- | --- |
+| Interface | React, Vite, React Router, Axios, Recharts, Motion e Lucide React |
+| Relatórios | jsPDF e jsPDF-AutoTable |
+| API | Node.js, Express, Zod, Multer, XLSX, JWT e bcryptjs |
+| Persistência | PostgreSQL, acessado com `pg` e hospedado no Supabase |
+| Hospedagem | Configuração de frontend, backend e rotas de API em `vercel.json` |
 
-```bash
-node --version
-npm --version
-```
+## Segurança e privacidade
 
-## Configuração local
+- As áreas financeiras e cadastrais são protegidas por autenticação validada no backend.
+- A sessão utiliza token JWT em cookie HTTP-only, reduzindo sua exposição ao JavaScript da página.
+- As senhas armazenadas são comparadas com hashes bcrypt.
+- Dados de entrada passam por validação com Zod e limites de requisição protegem a API e o login.
+- A importação limita o tamanho dos arquivos e valida valores antes de persistir cada linha.
+- A exportação de relatórios permite ocultar os nomes de membros nas movimentações.
 
-Use dois terminais, um para cada serviço.
+## Telas e navegação
 
-### 1. Banco de dados
+- **Login:** autenticação, opção “Lembrar de mim” e acesso responsivo com identidade visual da comunidade.
+- **Contas:** consulta e manutenção dos lançamentos financeiros e importação de planilhas.
+- **Membros:** consulta, cadastro, edição, filtros e manutenção de informações cadastrais.
+- **Relatórios:** indicadores financeiros, consulta por período e exportação de documentos PDF.
+- **Gráficos:** visualizações para comparação e distribuição de receitas e despesas.
+- **Configurações:** valores iniciais e meta de arrecadação usados nos indicadores financeiros.
 
-Crie um projeto PostgreSQL/Supabase e prepare as tabelas e tipos usados pelo backend. O arquivo `celc-financas.sql` contém dados de exemplo, mas **não representa atualmente o esquema completo da aplicação**: por exemplo, a tabela de contas usa `status` onde o backend espera `status_conta`, não define a coluna `origem` e tem um erro de sintaxe na declaração das colunas. A tabela de configurações também não inclui `meta_arrecadacao`, usada pelo código atual.
+## Resultado do projeto
 
-Por isso, revise e alinhe o SQL ao modelo de `backend/src/models/` e aos schemas de `backend/src/schemas/` antes de executá-lo em um banco novo. Não aplique o script sem revisão. Ele também contém uma conta de administrador e registros de demonstração; remova ou substitua os dados de exemplo em qualquer ambiente compartilhado.
+O CELC Finanças entrega uma ferramenta integrada para registrar, revisar e analisar a movimentação financeira da comunidade. A combinação entre cadastro de membros, contas, saldos, filtros, importação em lote, gráficos e relatórios reduz a dispersão das informações e facilita a consulta nas rotinas administrativas.
 
-### 2. Back-end
-
-Crie `backend/.env`:
-
-```dotenv
-PORT=3000
-NODE_ENV=development
-DATABASE_URL=postgresql://USUARIO:SENHA@HOST:PORTA/BANCO
-JWT_SECRET=use-um-segredo-aleatorio-longo
-FRONTEND_URL=http://localhost:5173
-```
-
-Use a URI de conexão PostgreSQL fornecida pelo Supabase (ou pela sua instância PostgreSQL). Se a senha tiver caracteres especiais, codifique-os para uso em uma URL. Mantenha `.env` fora do controle de versão e não compartilhe credenciais.
-
-Instale as dependências e inicie o servidor:
-
-```bash
-cd backend
-npm install
-npm run dev
-```
-
-O servidor Express ficará em `http://localhost:3000`. A rota `GET /` retorna uma mensagem simples para confirmar que a API está ativa. As rotas de negócio usam o prefixo `/api`.
-
-### 3. Front-end
-
-Crie `frontend/.env`:
-
-```dotenv
-VITE_API_URL=http://localhost:3000/api
-```
-
-Instale as dependências e inicie o Vite:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Abra a URL local exibida pelo Vite (normalmente `http://localhost:5173`). O backend aceita a origem configurada em `FRONTEND_URL`; em produção, configure essa variável com a origem publicada do front-end.
-
-## Rotas da aplicação
-
-| Caminho | Tela | Acesso |
-| --- | --- | --- |
-| `/login` | Autenticação | Público |
-| `/contas` | Contas e importação | Autenticado |
-| `/membros` | Cadastro de membros | Autenticado |
-| `/relatorios` | Relatórios e exportação PDF | Autenticado |
-| `/graficos` | Gráficos financeiros | Autenticado |
-| `/configuracoes` | Saldos iniciais e meta | Autenticado |
-
-## API
-
-A URL base local é `http://localhost:3000/api`. As rotas de contas e membros exigem sessão autenticada. O cliente front-end envia cookies com `withCredentials`.
-
-| Método | Endpoint | Descrição |
-| --- | --- | --- |
-| `POST` | `/auth/login` | Inicia sessão |
-| `GET` | `/auth/session` | Consulta a sessão atual |
-| `POST` | `/auth/logout` | Encerra a sessão |
-| `GET`, `POST` | `/membros` | Lista ou cadastra membros |
-| `GET`, `PUT`, `DELETE` | `/membros/:id` | Consulta, atualiza ou remove um membro |
-| `GET`, `POST` | `/contas` | Lista ou cadastra contas |
-| `GET`, `PUT`, `DELETE` | `/contas/:id` | Consulta, atualiza ou remove uma conta |
-| `PATCH` | `/contas/:id/status` | Atualiza o status de uma conta |
-| `POST` | `/contas/importar` | Importa planilha `.xlsx` ou `.csv` (`multipart/form-data`, campo `arquivo`) |
-| `GET` | `/contas/dashboard/saldos` | Consulta os saldos calculados |
-| `GET`, `PUT` | `/contas/configuracoes` | Consulta ou atualiza configurações financeiras |
-| `GET` | `/contas/graficos/mes` | Consulta dados mensais para gráficos |
-
-## Scripts de desenvolvimento
-
-### Front-end (`frontend/`)
-
-```bash
-npm run dev       # servidor de desenvolvimento Vite
-npm run build     # compilação de produção
-npm run preview   # pré-visualização da compilação
-npm run lint      # análise estática Oxlint
-```
-
-### Back-end (`backend/`)
-
-```bash
-npm run dev       # servidor Express com reinício via Nodemon
-```
-
-O `package.json` do backend ainda não define uma suíte de testes (`npm test` é apenas um placeholder).
-
-## Implantação
-
-O arquivo `vercel.json` descreve o front-end Vite e o serviço Express, incluindo os rewrites de `/api`. Configure no provedor os valores de `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL` e, quando necessário, `VITE_API_URL`. Nunca inclua segredos em variáveis `VITE_*`: elas são incorporadas aos arquivos públicos do front-end.
-
-## Segurança e dados
-
-- As senhas dos usuários são verificadas com bcrypt e a sessão usa JWT em cookie HTTP-only.
-- As rotas privadas verificam o cookie de sessão no backend; não confie apenas no bloqueio visual do front-end.
-- As rotas de login e a API possuem limites de requisições.
-- Use uma chave `JWT_SECRET` forte e diferente por ambiente, credenciais de banco com privilégio mínimo e HTTPS em produção.
-- Não use os registros e credenciais de demonstração do SQL em produção.
-
-## Contribuição
-
-1. Crie uma branch para a alteração.
-2. Mantenha as validações, contratos da API e o comportamento existente das telas.
-3. Execute `npm run lint` e `npm run build` no front-end antes de abrir uma contribuição.
-4. Descreva mudanças de esquema e variáveis de ambiente necessárias.
+**Status:** projeto finalizado.
 
 ## Licença
 
-O repositório não declara uma licença de distribuição. Consulte os responsáveis pelo projeto antes de reutilizar ou redistribuir o código.
+Este repositório não declara uma licença de distribuição. A reutilização ou redistribuição do código deve ser alinhada com os responsáveis pelo projeto.
